@@ -1,0 +1,2188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=49d31f72-3849-4572-af81-085730d92420
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>APEX GP // FIA FORMULA 1 PIT-WALL TELEMETRY & STRATEGY WORKSTATION</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root {
+      --bg-void: #050A08;
+      --bg-panel: #07100D;
+      --bg-panel-alt: #0A1713;
+      --border-dim: #132B22;
+      --border-bright: #1E4637;
+      --neon-emerald: #00FF9D;
+      --neon-cyan: #00E5FF;
+      --neon-yellow: #FACC15;
+      --neon-red: #EF4444;
+      --neon-purple: #D946EF;
+      --font-mono: 'JetBrains Mono', monospace;
+      --font-display: 'Space Grotesk', 'Inter', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      scrollbar-width: thin;
+      scrollbar-color: #1E4637 #050A08;
+    }
+
+    *::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    *::-webkit-scrollbar-track {
+      background: #050A08;
+    }
+    *::-webkit-scrollbar-thumb {
+      background-color: #1E4637;
+      border-radius: 2px;
+    }
+
+    /* Authentic Formula 1 Carbon-Fiber + Laser Telemetry Grid Background */
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-void);
+      color: #F1F5F9;
+      font-family: var(--font-mono);
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(0, 255, 157, 0.075), transparent 32%),
+        radial-gradient(circle at 88% 85%, rgba(0, 229, 255, 0.055), transparent 38%),
+        linear-gradient(to right, rgba(19, 43, 34, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(19, 43, 34, 0.35) 1px, transparent 1px),
+        repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.25) 0px, rgba(0, 0, 0, 0.25) 2px, transparent 2px, transparent 4px);
+      background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px, 8px 8px;
+    }
+
+    /* Subtle Pit-Wall CRT / Laser Scanline Overlay */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.16) 50%);
+      background-size: 100% 4px;
+      opacity: 0.35;
+    }
+
+    /* F1 Engineering Panel with Corner HUD Brackets */
+    .f1-panel {
+      background: linear-gradient(180deg, rgba(9, 20, 16, 0.94) 0%, rgba(5, 11, 9, 0.98) 100%);
+      border: 1px solid var(--border-dim);
+      border-radius: 6px;
+      position: relative;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+    }
+
+    .f1-panel::before,
+    .f1-panel::after {
+      content: '';
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      pointer-events: none;
+    }
+    .f1-panel::before {
+      top: -1px;
+      left: -1px;
+      border-top: 2px solid var(--neon-emerald);
+      border-left: 2px solid var(--neon-emerald);
+      opacity: 0.65;
+    }
+    .f1-panel::after {
+      bottom: -1px;
+      right: -1px;
+      border-bottom: 2px solid var(--neon-cyan);
+      border-right: 2px solid var(--neon-cyan);
+      opacity: 0.55;
+    }
+
+    .f1-panel-glow {
+      border-color: #1A4031;
+      box-shadow: 0 0 24px rgba(0, 255, 157, 0.06), inset 0 0 18px rgba(0, 255, 157, 0.025);
+    }
+
+    /* F1 Broadcast Kerb / Chevrons */
+    .f1-kerb-strip {
+      background: repeating-linear-gradient(
+        -55deg,
+        #00FF9D,
+        #00FF9D 6px,
+        #050A08 6px,
+        #050A08 12px
+      );
+      height: 4px;
+      width: 64px;
+      border-radius: 2px;
+      box-shadow: 0 0 8px rgba(0, 255, 157, 0.45);
+    }
+
+    /* Mini-Sector Blocks (Purple = Overall Best, Green = Personal Best, Yellow = Slower) */
+    .mini-sector {
+      width: 11px;
+      height: 5px;
+      border-radius: 1px;
+      display: inline-block;
+    }
+    .ms-purple { background: #D946EF; box-shadow: 0 0 6px #D946EF; }
+    .ms-green { background: #00FF9D; box-shadow: 0 0 6px #00FF9D; }
+    .ms-yellow { background: #FACC15; }
+    .ms-off { background: #1E293B; }
+
+    /* F1 Steering Wheel Shift Lights */
+    .rpm-led {
+      height: 8px;
+      flex: 1;
+      border-radius: 2px;
+      background: #11221C;
+      border: 1px solid #1A332A;
+      transition: all 0.06s ease;
+    }
+    .rpm-led.on-green {
+      background: #00FF9D;
+      border-color: #A7F3D0;
+      box-shadow: 0 0 8px #00FF9D;
+    }
+    .rpm-led.on-yellow {
+      background: #FACC15;
+      border-color: #FEF08A;
+      box-shadow: 0 0 8px #FACC15;
+    }
+    .rpm-led.on-red {
+      background: #EF4444;
+      border-color: #FCA5A5;
+      box-shadow: 0 0 10px #EF4444;
+    }
+    .rpm-led.on-blue {
+      background: #38BDF8;
+      border-color: #E0F2FE;
+      box-shadow: 0 0 12px #00E5FF;
+    }
+
+    /* Navigation Sidebar Buttons */
+    .nav-item-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 9px 11px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: #8DA399;
+      background: transparent;
+      border: none;
+      border-left: 2px solid transparent;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .nav-item-btn:hover {
+      background: rgba(0, 255, 157, 0.06);
+      color: #F8FAFC;
+    }
+    .nav-item-btn.active {
+      background: linear-gradient(90deg, rgba(0, 255, 157, 0.16) 0%, rgba(0, 255, 157, 0.02) 100%);
+      color: var(--neon-emerald);
+      border-left-color: var(--neon-emerald);
+      font-weight: 700;
+      text-shadow: 0 0 8px rgba(0, 255, 157, 0.35);
+    }
+
+    /* Telemetry Tabs & Buttons */
+    .tel-tab {
+      padding: 5px 12px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #94A3B8;
+      background: #040907;
+      border: 1px solid #163328;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tel-tab:hover {
+      color: #FFFFFF;
+      border-color: #255844;
+    }
+    .tel-tab.active {
+      color: #03110B;
+      background: var(--neon-emerald);
+      border-color: var(--neon-emerald);
+      font-weight: 700;
+      box-shadow: 0 0 12px rgba(0, 255, 157, 0.4);
+    }
+
+    /* Pirelli Tyre Compound Badges */
+    .pirelli-ring {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      font-size: 0.66rem;
+      font-weight: 800;
+      border: 2px solid currentColor;
+      background: #050A08;
+    }
+    .tyre-S { color: #EF4444; box-shadow: 0 0 6px rgba(239, 68, 68, 0.35); }
+    .tyre-M { color: #FACC15; box-shadow: 0 0 6px rgba(250, 204, 21, 0.35); }
+    .tyre-H { color: #F8FAFC; box-shadow: 0 0 6px rgba(248, 250, 252, 0.25); }
+
+    /* Inputs & Sliders */
+    .eng-num-input {
+      background: #030705;
+      border: 1px solid #19382C;
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 7px;
+      border-radius: 4px;
+      text-align: right;
+    }
+    .eng-num-input:focus {
+      outline: none;
+      border-color: var(--neon-emerald);
+      box-shadow: 0 0 8px rgba(0, 255, 157, 0.3);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      background: #0D221B;
+      border-radius: 3px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: var(--neon-emerald);
+      cursor: pointer;
+      box-shadow: 0 0 8px var(--neon-emerald);
+    }
+
+    /* SVG Neon Filters */
+    .glow-emerald { filter: drop-shadow(0 0 5px rgba(0, 255, 157, 0.65)); }
+    .glow-cyan { filter: drop-shadow(0 0 5px rgba(0, 229, 255, 0.65)); }
+    .glow-yellow { filter: drop-shadow(0 0 5px rgba(250, 204, 21, 0.65)); }
+    .glow-purple { filter: drop-shadow(0 0 5px rgba(217, 70, 239, 0.65)); }
+    .glow-red { filter: drop-shadow(0 0 5px rgba(239, 68, 68, 0.65)); }
+
+    .module-view { display: none; }
+    .module-view.active {
+      display: block;
+      animation: panelFade 0.18s ease-out;
+    }
+    @keyframes panelFade {
+      from { opacity: 0; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+  <!-- ========================================================================
+       1. TOP FIA METEOROLOGICAL & RACE CONTROL TRANSPONDER RIBBON
+       ======================================================================== -->
+  <div class="bg-[#030705] border-b border-[#142E24] px-3 py-1.5 text-[11px] flex flex-wrap items-center justify-between gap-2 z-30">
+    <!-- Left FIA Transponder & Track Conditions -->
+    <div class="flex flex-wrap items-center gap-3">
+      <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 font-bold">
+        <span class="w-2 h-2 rounded-full bg-[#00FF9D] animate-ping"></span>
+        FIA TELEMETRY LINK: 200Hz
+      </span>
+      <span class="text-slate-400">TRACK TEMP: <strong id="wxTrackTemp" class="text-orange-400">34.2°C</strong></span>
+      <span class="text-slate-400">AIR TEMP: <strong id="wxAirTemp" class="text-cyan-300">25.8°C</strong></span>
+      <span className="hidden sm:inline text-slate-400">HUMIDITY: <strong class="text-white">41%</strong></span>
+      <span class="hidden md:inline text-slate-400">WIND: <strong id="wxWind" class="text-emerald-300">14.2 km/h NW (HEADWIND T1)</strong></span>
+      <span class="hidden lg:inline text-slate-400">TRACK GRIP EVOLUTION: <strong id="wxGripEvo" class="text-[#00FF9D]">98.4% (HIGH RUBBER)</strong></span>
+    </div>
+
+    <!-- Right Live Team Radio & FIA Race Control Ticker -->
+    <div class="flex items-center gap-3">
+      <div class="flex items-center gap-2 bg-[#07120E] border border-[#17362A] px-2.5 py-0.5 rounded">
+        <span class="text-[10px] font-bold text-yellow-300 uppercase tracking-wider">📻 PIT-WALL RADIO:</span>
+        <span id="liveRadioTicker" class="text-emerald-300 font-medium truncate max-w-[260px] sm:max-w-[380px]">
+          "GP to VER: Mode Push, target +0.3s in Sector 2, watch rear surface temps exiting Turn 10."
+        </span>
+      </div>
+      <button onclick="toggleGlossaryModal()" class="px-2.5 py-0.5 rounded bg-cyan-500/15 border border-cyan-400/50 text-cyan-300 font-bold hover:bg-cyan-500/25 transition">
+        ? F1 TECH GLOSSARY
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       2. MAIN MISSION-CONTROL HEADER BAR
+       ======================================================================== -->
+  <header class="bg-[#060E0B]/95 border-b border-[#163529] px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-3 z-20">
+    <!-- Left Brand & Active Grand Prix Info -->
+    <div class="flex items-center gap-3">
+      <div class="flex flex-col gap-1">
+        <div class="w-2.5 h-5 bg-[#00FF9D] shadow-[0_0_12px_#00FF9D]"></div>
+        <div class="w-2.5 h-2 bg-[#00E5FF]"></div>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="text-base font-bold tracking-wider text-white" style="font-family: var(--font-display);">APEX GP</span>
+          <span class="text-xs font-bold text-[#00FF9D] tracking-widest">// F1 RACE STRATEGY &amp; TELEMETRY WORKSTATION</span>
+        </div>
+        <div class="text-[11px] text-slate-400 flex flex-wrap items-center gap-2 mt-0.5">
+          <span id="hdrCircuitTitle" class="text-slate-200 font-semibold">BAHRAIN INTERNATIONAL CIRCUIT (5.412 KM)</span>
+          <span>•</span>
+          <span id="hdrLapCounter" class="text-emerald-400 font-bold">LAP 42 / 58</span>
+          <span>•</span>
+          <span id="hdrSessionClock" class="text-cyan-400 font-bold">SESSION TIME: 01:13:06.4</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Center Selectors: Circuit, Focus Car, Demo Presets & Flag Status -->
+    <div class="flex flex-wrap items-center gap-2 text-xs">
+      <div class="flex items-center gap-1.5 bg-[#030705] border border-[#193B2E] px-2.5 py-1.5 rounded">
+        <span class="text-[10px] text-slate-400">GRAND PRIX:</span>
+        <select id="selCircuit" onchange="handleCircuitChange(this.value)" class="bg-transparent text-[#00FF9D] font-bold focus:outline-none cursor-pointer">
+          <option value="bahrain">BHR // Bahrain International</option>
+          <option value="monaco">MON // Circuit de Monaco</option>
+          <option value="silverstone">SLV // Silverstone Circuit</option>
+          <option value="monza">MNZ // Autodromo di Monza</option>
+          <option value="spa">SPA // Spa-Francorchamps</option>
+          <option value="suzuka">SUZ // Suzuka Circuit</option>
+          <option value="cota">COA // COTA Austin</option>
+        </select>
+      </div>
+
+      <div class="flex items-center gap-1.5 bg-[#030705] border border-[#193B2E] px-2.5 py-1.5 rounded">
+        <span class="text-[10px] text-slate-400">TRANSPONDER:</span>
+        <select id="selDriver" onchange="handleDriverChange(this.value)" class="bg-transparent text-white font-bold focus:outline-none cursor-pointer">
+          <option value="VER">#1 VER — Red Bull Racing</option>
+          <option value="HAM">#44 HAM — Mercedes-AMG</option>
+          <option value="LEC">#16 LEC — Scuderia Ferrari</option>
+          <option value="NOR">#4 NOR — McLaren F1</option>
+          <option value="SAI">#55 SAI — Scuderia Ferrari</option>
+          <option value="PIA">#81 PIA — McLaren F1</option>
+          <option value="RUS">#63 RUS — Mercedes-AMG</option>
+          <option value="ALO">#14 ALO — Aston Martin</option>
+          <option value="GAS">#10 GAS — Alpine F1</option>
+          <option value="ALB">#23 ALB — Williams Racing</option>
+        </select>
+      </div>
+
+      <select id="selScenario" onchange="handleDemoScenario(this.value)" class="bg-[#030705] border border-yellow-500/40 text-yellow-300 font-bold px-2.5 py-1.5 rounded cursor-pointer focus:outline-none">
+        <option value="">⚡ LOAD F1 SCENARIO...</option>
+        <option value="UNDERCUT">Scenario 1: Bahrain Lap 42 Undercut Window</option>
+        <option value="MONZA_SLIPSTREAM">Scenario 2: Monza 356 km/h DRS Train Battle</option>
+        <option value="MONACO_SC">Scenario 3: Monaco Safety Car Pit-Stop Chaos</option>
+        <option value="SILVERSTONE_DEG">Scenario 4: Silverstone High-G Thermal Cliff</option>
+      </select>
+
+      <select id="selFlag" onchange="handleFlagChange(this.value)" class="bg-emerald-500/20 border border-emerald-400 text-emerald-300 font-bold px-3 py-1.5 rounded cursor-pointer focus:outline-none shadow-[0_0_12px_rgba(0,255,157,0.25)]">
+        <option value="GREEN FLAG" class="bg-[#050A08] text-emerald-400">● GREEN FLAG</option>
+        <option value="YELLOW FLAG" class="bg-[#050A08] text-yellow-300">▲ SECTOR YELLOW</option>
+        <option value="VIRTUAL SAFETY CAR" class="bg-[#050A08] text-amber-300">◈ VSC DEPLOYED</option>
+        <option value="SAFETY CAR" class="bg-[#050A08] text-amber-300">◆ SAFETY CAR</option>
+        <option value="RED FLAG" class="bg-[#050A08] text-red-400">■ RED FLAG</option>
+        <option value="FINISHED" class="bg-[#050A08] text-white">🏁 CHECKERED FLAG</option>
+      </select>
+    </div>
+
+    <!-- Right Simulation Playback & Pit-Wall Box Controls -->
+    <div class="flex items-center gap-1.5 text-xs">
+      <button id="btnPlayPause" onclick="toggleSimPlay()" class="px-3 py-1.5 rounded border border-emerald-400 bg-emerald-500/20 text-emerald-300 font-bold hover:bg-emerald-500/30 transition">
+        ⏸ PAUSE
+      </button>
+      <button onclick="resetSimulation()" class="px-2.5 py-1.5 rounded border border-[#1B4334] bg-[#030705] text-slate-300 hover:text-white transition" title="Reset Telemetry & Race State">
+        ↺ RESET
+      </button>
+      <div class="flex border border-[#1B4334] rounded overflow-hidden bg-[#030705]">
+        <button onclick="setSimSpeed(1)" id="spd_1" class="px-2 py-1 font-bold bg-[#00FF9D] text-black">1x</button>
+        <button onclick="setSimSpeed(2)" id="spd_2" class="px-2 py-1 font-bold text-slate-400 hover:text-white">2x</button>
+        <button onclick="setSimSpeed(5)" id="spd_5" class="px-2 py-1 font-bold text-slate-400 hover:text-white">5x</button>
+        <button onclick="setSimSpeed(10)" id="spd_10" class="px-2 py-1 font-bold text-slate-400 hover:text-white">10x</button>
+      </div>
+      <button onclick="triggerImmediatePitStop()" class="px-3 py-1.5 rounded border border-red-500 bg-red-500/20 hover:bg-red-500/35 text-red-300 font-bold shadow-[0_0_12px_rgba(239,68,68,0.3)] transition">
+        🔧 BOX BOX
+      </button>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       3. WORKSTATION CORE: LEFT SIDEBAR (9 MODULES + F1 COCKPIT WIDGET) + MAIN
+       ======================================================================== -->
+  <div class="flex-1 max-w-[1600px] w-full mx-auto px-2 sm:px-4 py-3 grid grid-cols-1 lg:grid-cols-12 gap-3">
+
+    <!-- LEFT SIDEBAR NAVIGATION & LIVE STEERING WHEEL / CHASSIS SNIPPET (2 COLS) -->
+    <aside class="lg:col-span-2 flex flex-col gap-3">
+      <div class="f1-panel p-2">
+        <div class="px-2.5 py-1.5 text-[10px] font-bold text-emerald-400 tracking-widest border-b border-[#132B22] mb-1 flex items-center justify-between">
+          <span>PIT-WALL CONSOLE</span>
+          <span class="text-slate-500">9 MODULES</span>
+        </div>
+        <nav id="sideNavContainer" class="flex lg:flex-col overflow-x-auto gap-0.5">
+          <button onclick="switchTab('01_COMMAND')" data-tab="01_COMMAND" class="nav-item-btn active shrink-0">
+            <span>01 — COMMAND CENTER</span>
+            <span class="text-[10px] opacity-75">●</span>
+          </button>
+          <button onclick="switchTab('02_TELEMETRY')" data-tab="02_TELEMETRY" class="nav-item-btn shrink-0">
+            <span>02 — LIVE TELEMETRY</span>
+            <span class="text-[10px] opacity-40">›</span>
+          </button>
+          <button onclick="switchTab('03_CIRCUIT')" data-tab="03_CIRCUIT" class="nav-item-btn shrink-0">
+            <span>03 — CIRCUIT TRACKER</span>
+            <span class="text-[10px] opacity-40">›</span>
+          </button>
+          <button onclick="switchTab('04_TYRE')" data-tab="04_TYRE" class="nav-item-btn shrink-0">
+            <span>04 — TYRE ANALYSIS</span>
+            <span class="text-[10px] opacity-40">›</span>
+          </button>
+          <button onclick="switchTab('05_STRATEGY')" data-tab="05_STRATEGY" class="nav-item-btn shrink-0">
+            <span>05 — RACE STRATEGY</span>
+            <span class="text-[10px] opacity-40">›</span>
+          </button>
+          <button onclick="switchTab('06_COMPARISON')" data-tab="06_COMPARISON" class="nav-item-btn shrink-0">
+            <span>06 — DRIVER COMPARE</span>
+            <span class="text-[10px] opacity-40">›</span>
+          </button>
+          <button onclick="switchTab('07_LAP_ANALYSIS')" data-tab="07_LAP_ANALYSIS" class="nav-item-btn shrink-0">
+            <span>07 — LAP ANALYSIS</span>
+            <span class="text-[10px] opacity-40">›</span>
+          </button>
+          <button onclick="switchTab('08_RACE_SIM')" data-tab="08_RACE_SIM" class="nav-item-btn shrink-0">
+            <span>08 — RACE SIMULATOR</span>
+            <span class="text-[10px] opacity-40">›</span>
+          </button>
+          <button onclick="switchTab('09_ENG_LAB')" data-tab="09_ENG_LAB" class="nav-item-btn shrink-0">
+            <span>09 — ENGINEERING LAB</span>
+            <span class="text-[10px] opacity-40">›</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- F1 STEERING WHEEL TELEMETRY & CHASSIS SILHOUETTE SNIPPET -->
+      <div class="f1-panel p-3 hidden lg:flex flex-col gap-2.5">
+        <div class="flex items-center justify-between text-[10px] font-bold text-cyan-400 border-b border-[#132B22] pb-1">
+          <span>ECU STEERING TELEMETRY</span>
+          <span id="ecuCarTag" class="text-emerald-400">VER #1</span>
+        </div>
+
+        <!-- 15-LED Sequential Shift Light Strip -->
+        <div id="shiftLedsContainer" class="flex gap-0.5">
+          <!-- Populated dynamically with 15 LEDs -->
+        </div>
+
+        <!-- Central Gear, Speed & RPM Display -->
+        <div class="bg-[#030705] border border-[#163529] rounded p-2 text-center grid grid-cols-3 items-center">
+          <div class="text-left">
+            <div class="text-[9px] text-slate-400">VEL</div>
+            <div id="swSpeed" class="text-sm font-bold text-emerald-400">314</div>
+            <div class="text-[8px] text-slate-500">KM/H</div>
+          </div>
+          <div class="border-x border-[#142E24]">
+            <div class="text-[9px] text-slate-400">GEAR</div>
+            <div id="swGear" class="text-2xl font-extrabold text-white leading-none mt-0.5">8</div>
+          </div>
+          <div class="text-right">
+            <div class="text-[9px] text-slate-400">RPM</div>
+            <div id="swRpm" class="text-xs font-bold text-cyan-300">11,920</div>
+            <div id="swDrsLamp" class="text-[9px] font-bold text-[#00FF9D]">DRS ON</div>
+          </div>
+        </div>
+
+        <!-- Top-Down F1 Car Thermal & Aero Load Diagram -->
+        <div class="bg-[#030705] border border-[#163529] rounded p-2">
+          <div class="flex justify-between text-[9px] text-slate-400 mb-1">
+            <span>4-CORNER PIRELLI &amp; AERO</span>
+            <span id="chassisBrakeBias" class="text-yellow-300">BBAL: 56.5% F</span>
+          </div>
+          <svg viewBox="0 0 180 125" class="w-full h-[110px]">
+            <!-- Front Wing -->
+            <rect x="52" y="6" width="76" height="8" rx="2" fill="#0B291E" stroke="#00FF9D" stroke-width="1.2" />
+            <!-- Front Left & Right Tyres -->
+            <rect id="svgTyreFL" x="28" y="20" width="20" height="30" rx="4" fill="#1E293B" stroke="#00FF9D" stroke-width="1.5" />
+            <text id="txtTyreFL" x="38" y="38" text-anchor="middle" fill="#FFFFFF" font-size="8.5" font-weight="bold">98°</text>
+            <rect id="svgTyreFR" x="132" y="20" width="20" height="30" rx="4" fill="#1E293B" stroke="#00FF9D" stroke-width="1.5" />
+            <text id="txtTyreFR" x="142" y="38" text-anchor="middle" fill="#FFFFFF" font-size="8.5" font-weight="bold">99°</text>
+
+            <!-- Carbon Monocoque & Sidepods -->
+            <path d="M 80 14 L 100 14 L 116 48 L 118 88 L 102 108 L 78 108 L 62 88 L 64 48 Z" fill="#091D16" stroke="#00E5FF" stroke-width="1.2" />
+            <!-- Cockpit Halo -->
+            <circle cx="90" cy="54" r="9" fill="#030705" stroke="#FACC15" stroke-width="1.2" />
+            <!-- ERS Battery Pack Indicator -->
+            <rect x="81" y="70" width="18" height="22" rx="2" fill="#063726" stroke="#00FF9D" stroke-width="1" />
+            <text id="txtErsCore" x="90" y="84" text-anchor="middle" fill="#00FF9D" font-size="7.5" font-weight="bold">84%</text>
+
+            <!-- Rear Left & Right Tyres -->
+            <rect id="svgTyreRL" x="26" y="76" width="22" height="32" rx="4" fill="#1E293B" stroke="#FACC15" stroke-width="1.5" />
+            <text id="txtTyreRL" x="37" y="95" text-anchor="middle" fill="#FFFFFF" font-size="8.5" font-weight="bold">101°</text>
+            <rect id="svgTyreRR" x="132" y="76" width="22" height="32" rx="4" fill="#1E293B" stroke="#FACC15" stroke-width="1.5" />
+            <text id="txtTyreRR" x="143" y="95" text-anchor="middle" fill="#FFFFFF" font-size="8.5" font-weight="bold">102°</text>
+
+            <!-- Rear Wing / DRS Flap -->
+            <rect id="svgRearWing" x="56" y="112" width="68" height="8" rx="2" fill="#063726" stroke="#00FF9D" stroke-width="1.4" />
+          </svg>
+        </div>
+
+        <!-- Live G-G Friction Circle Diagram -->
+        <div class="bg-[#030705] border border-[#163529] rounded p-2 flex items-center justify-between">
+          <div>
+            <div class="text-[9px] text-slate-400">G-FORCE VECTOR</div>
+            <div id="ggLatText" class="text-xs font-bold text-cyan-300 mt-0.5">LAT: 3.8G</div>
+            <div id="ggLongText" class="text-xs font-bold text-emerald-400">LONG: +1.4G</div>
+            <div class="text-[9px] text-slate-500 mt-0.5">PEAK: 5.2G LIMIT</div>
+          </div>
+          <svg viewBox="0 0 80 80" class="w-16 h-16">
+            <circle cx="40" cy="40" r="34" fill="#050D0A" stroke="#18392D" stroke-width="1.2" />
+            <circle cx="40" cy="40" r="20" fill="none" stroke="#122B22" stroke-dasharray="2 2" />
+            <line x1="6" y1="40" x2="74" y2="40" stroke="#153026" />
+            <line x1="40" y1="6" x2="40" y2="74" stroke="#153026" />
+            <circle id="ggDot" cx="40" cy="40" r="4.5" fill="#00FF9D" class="glow-emerald" />
+          </svg>
+        </div>
+
+        <!-- Multi-Switch Rotary Modes (ERS / Diff / Strat) -->
+        <div class="grid grid-cols-2 gap-1 text-[10px]">
+          <button onclick="cycleErsMode()" class="p-1.5 rounded bg-[#030705] border border-[#193B2E] hover:border-emerald-400 text-left">
+            <div class="text-[8px] text-slate-400">ERS DEPLOY</div>
+            <div id="btnErsModeText" class="font-bold text-emerald-400">OVERTAKE</div>
+          </button>
+          <button onclick="cycleBrakeBias()" class="p-1.5 rounded bg-[#030705] border border-[#193B2E] hover:border-cyan-400 text-left">
+            <div class="text-[8px] text-slate-400">DIFF / BBAL</div>
+            <div id="btnDiffText" class="font-bold text-cyan-300">MID 56.5%</div>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ======================================================================
+         MAIN TELEMETRY & STRATEGY VIEWPORT (10 COLUMNS ON DESKTOP)
+         ====================================================================== -->
+    <main class="lg:col-span-10 space-y-3">
+
+      <!-- ====================================================================
+           MODULE 01: COMMAND CENTER (3-Tier Pit-Wall Workstation + Live Strip)
+           ==================================================================== -->
+      <div id="mod_01_COMMAND" class="module-view active space-y-3">
+
+        <!-- Top 8-Channel Live Telemetry Strip + Mini-Sectors -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2">
+          <div class="f1-panel p-2.5">
+            <div class="text-[9px] text-slate-400 flex justify-between"><span>RACE POS / LAP</span><span class="text-emerald-400">FIA</span></div>
+            <div class="text-lg font-bold text-white mt-0.5"><span id="kpiPos">P1</span> <span id="kpiLap" class="text-xs text-emerald-400">L42/58</span></div>
+            <div class="text-[9px] text-yellow-300 mt-0.5" id="kpiInt">INT: LEADER</div>
+          </div>
+
+          <div class="f1-panel p-2.5">
+            <div class="text-[9px] text-slate-400">VELOCITY (KM/H)</div>
+            <div id="kpiSpeed" class="text-lg font-bold text-[#00FF9D] mt-0.5">312 km/h</div>
+            <div class="w-full h-1 bg-[#030705] mt-1.5 rounded overflow-hidden">
+              <div id="kpiSpeedBar" class="h-full bg-[#00FF9D]" style="width: 88%"></div>
+            </div>
+          </div>
+
+          <div class="f1-panel p-2.5">
+            <div class="text-[9px] text-slate-400">ICE RPM / GEAR</div>
+            <div id="kpiRpm" class="text-lg font-bold text-cyan-400 mt-0.5">11,876 <span class="text-xs text-white">G8</span></div>
+            <div class="text-[9px] text-slate-400 mt-0.5">REV LIMIT: 13,000</div>
+          </div>
+
+          <div class="f1-panel p-2.5">
+            <div class="text-[9px] text-slate-400">THROTTLE / BRAKE</div>
+            <div id="kpiPedals" class="text-sm font-bold text-emerald-400 mt-1">T:100% B:0%</div>
+            <div class="grid grid-cols-2 gap-1 mt-1.5">
+              <div class="h-1 bg-[#030705]"><div id="barThr" class="h-full bg-emerald-400" style="width:100%"></div></div>
+              <div class="h-1 bg-[#030705]"><div id="barBrk" class="h-full bg-red-500" style="width:0%"></div></div>
+            </div>
+          </div>
+
+          <div class="f1-panel p-2.5">
+            <div class="text-[9px] text-slate-400">LAP / DELTA BEST</div>
+            <div id="kpiLapTime" class="text-base font-bold text-white mt-0.5">1:32.048</div>
+            <div class="text-[9px] text-fuchsia-400 font-bold mt-0.5">PB: 1:31.624 (-0.21s)</div>
+          </div>
+
+          <div class="f1-panel p-2.5">
+            <div class="text-[9px] text-slate-400">MINI-SECTORS</div>
+            <div id="miniSectorStrip" class="flex gap-0.5 mt-1.5">
+              <span class="mini-sector ms-purple"></span>
+              <span class="mini-sector ms-green"></span>
+              <span class="mini-sector ms-green"></span>
+              <span class="mini-sector ms-purple"></span>
+              <span class="mini-sector ms-yellow"></span>
+              <span class="mini-sector ms-green"></span>
+              <span class="mini-sector ms-purple"></span>
+            </div>
+            <div id="kpiSectorSplits" class="text-[9px] text-slate-300 mt-1">S1: 28.4s | S2: 38.1s</div>
+          </div>
+
+          <div class="f1-panel p-2.5">
+            <div class="text-[9px] text-slate-400">PIRELLI COMPOUND</div>
+            <div id="kpiTyreState" class="text-sm font-bold text-yellow-300 mt-0.5">C3 MED • 82% LIFE</div>
+            <div id="kpiTyreTemp" class="text-[9px] text-orange-400 mt-0.5">CORE: 99°C OPTIMAL</div>
+          </div>
+
+          <div class="f1-panel p-2.5">
+            <div class="text-[9px] text-slate-400">DRS &amp; ERS SOC</div>
+            <div id="kpiDrsState" class="text-sm font-bold text-[#00FF9D] mt-0.5">DRS ACTIVE</div>
+            <div id="kpiFuelErs" class="text-[9px] text-cyan-300 mt-0.5">FUEL: 28.4kg | ERS: 84%</div>
+          </div>
+        </div>
+
+        <!-- TIER 1: "1. TELEMETRY OVERLAY" (Speed, RPM, Throttle, Brake, Gear vs Distance) -->
+        <div class="f1-panel f1-panel-glow p-4">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+            <!-- Left Engineering Section Header -->
+            <div class="lg:col-span-3 pr-2">
+              <div class="text-[10px] font-bold text-cyan-400 tracking-widest mb-1">FIA CHANNEL TRACE // 01</div>
+              <div class="text-xl font-bold tracking-wide text-[#00FF9D] leading-tight" style="font-family: var(--font-display);">
+                1. TELEMETRY<br />OVERLAY
+              </div>
+              <p class="text-xs text-slate-300 mt-2.5 leading-relaxed font-sans">
+                Compare two laps on the same graph and identify exactly where a driver loses time through braking, acceleration or cornering.
+              </p>
+              <div class="f1-kerb-strip mt-3"></div>
+            </div>
+
+            <!-- Center Interactive Overlay Graph -->
+            <div class="lg:col-span-7 bg-[#030705] border border-[#153328] rounded-md p-3">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <div class="flex flex-wrap gap-1" id="overlayTabGroup">
+                  <button onclick="setOverlayChannel('SPEED')" data-ch="SPEED" class="tel-tab active">Speed</button>
+                  <button onclick="setOverlayChannel('RPM')" data-ch="RPM" class="tel-tab">RPM</button>
+                  <button onclick="setOverlayChannel('THROTTLE')" data-ch="THROTTLE" class="tel-tab">Throttle</button>
+                  <button onclick="setOverlayChannel('BRAKE')" data-ch="BRAKE" class="tel-tab">Brake</button>
+                  <button onclick="setOverlayChannel('GEAR')" data-ch="GEAR" class="tel-tab">Gear</button>
+                </div>
+                <div class="flex items-center gap-3 text-xs">
+                  <span class="flex items-center gap-1.5 text-[#00FF9D] font-bold">
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#00FF9D] inline-block"></span> Lap 12 (Ref)
+                  </span>
+                  <span class="flex items-center gap-1.5 text-yellow-300 font-bold">
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#FACC15] inline-block"></span> Lap 13 (Active)
+                  </span>
+                </div>
+              </div>
+              <div class="relative w-full h-[195px]">
+                <svg id="svgCommandOverlay" viewBox="0 0 680 190" class="w-full h-full overflow-visible"></svg>
+              </div>
+            </div>
+
+            <!-- Right Time Loss & Key Telemetry Insights -->
+            <div class="lg:col-span-2 flex flex-col gap-2.5">
+              <div class="bg-[#030705] border border-[#193B2E] rounded-md p-3">
+                <div class="text-[11px] text-slate-400">Time Loss</div>
+                <div id="cmdOverlayTimeLoss" class="text-2xl font-bold text-red-400 mt-0.5">+0.287 s</div>
+                <div id="cmdOverlayTurn" class="text-xs text-slate-300 mt-0.5">at Turn 14</div>
+              </div>
+              <div class="bg-[#030705] border border-[#193B2E] rounded-md p-3">
+                <div class="text-[11px] text-yellow-300 font-bold flex items-center gap-1">
+                  <span>💡</span> Key Insights:
+                </div>
+                <p id="cmdOverlayInsight" class="text-[11px] text-slate-300 mt-1.5 leading-relaxed font-sans">
+                  Lap 13 lost time in heavy braking zone (-17 km/h apex speed at Turn 14).
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TIER 2: "2. INTELLIGENT PIT STRATEGY" (Interactive Strategy Optimizer) -->
+        <div class="f1-panel f1-panel-glow p-4">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+            <!-- Left Header -->
+            <div class="lg:col-span-2 pr-1">
+              <div class="text-[10px] font-bold text-yellow-300 tracking-widest mb-1">PIT-WALL SOLVER // 02</div>
+              <div class="text-xl font-bold tracking-wide text-[#00FF9D] leading-tight" style="font-family: var(--font-display);">
+                2. INTELLIGENT<br />PIT STRATEGY
+              </div>
+              <p class="text-xs text-slate-300 mt-2.5 leading-relaxed font-sans">
+                Simulate different tyre strategies and calculate which one produces the fastest race time.
+              </p>
+              <div class="f1-kerb-strip mt-3"></div>
+            </div>
+
+            <!-- Race Settings Inputs -->
+            <div class="lg:col-span-2 bg-[#030705] border border-[#163529] rounded-md p-3 space-y-2.5">
+              <div class="text-xs font-bold text-white flex items-center gap-1.5 border-b border-[#132B22] pb-1.5">
+                <span class="text-[#00FF9D]">⚙</span> Race Settings
+              </div>
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-slate-400">Total Laps</span>
+                <input id="inpStratLaps" type="number" min="20" max="85" value="58" onchange="calculatePitStrategies()" class="eng-num-input w-16" />
+              </div>
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-slate-400">Pit Stop Time</span>
+                <input id="inpStratPitLoss" type="number" step="0.2" min="14" max="32" value="22.4" onchange="calculatePitStrategies()" class="eng-num-input w-16" />
+              </div>
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-slate-400">Safety Car Prob.</span>
+                <input id="inpStratScProb" type="number" step="5" min="0" max="100" value="15" onchange="calculatePitStrategies()" class="eng-num-input w-16" />
+              </div>
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-slate-400">Track Temp. (°C)</span>
+                <input id="inpStratTemp" type="number" min="18" max="55" value="32" onchange="calculatePitStrategies()" class="eng-num-input w-16" />
+              </div>
+              <button onclick="calculatePitStrategies(true)" class="w-full py-2 px-3 rounded bg-emerald-500/20 hover:bg-emerald-500/30 border border-[#00FF9D] text-[#00FF9D] font-bold text-xs flex items-center justify-center gap-1.5 shadow-[0_0_15px_rgba(0,255,157,0.2)] transition">
+                <span>▶ Run Strategy</span>
+              </button>
+            </div>
+
+            <!-- Strategy Comparison Table & Trophy Callout -->
+            <div class="lg:col-span-5 bg-[#030705] border border-[#163529] rounded-md p-3 flex flex-col justify-between">
+              <div>
+                <div class="flex flex-wrap gap-1 mb-2.5">
+                  <button class="tel-tab active">Strategy Comparison</button>
+                  <button onclick="switchTab('04_TYRE')" class="tel-tab">Tyre Degradation</button>
+                  <button onclick="switchTab('05_STRATEGY')" class="tel-tab">Race Timeline</button>
+                </div>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left text-xs">
+                    <thead>
+                      <tr class="text-[10px] text-slate-400 border-b border-[#142E24]">
+                        <th class="py-1.5">Strategy</th>
+                        <th class="py-1.5">Stops</th>
+                        <th class="py-1.5">Total Time</th>
+                        <th class="py-1.5">Avg Lap</th>
+                        <th class="py-1.5">Fuel Left</th>
+                        <th class="py-1.5 text-right">Finish Pos.</th>
+                      </tr>
+                    </thead>
+                    <tbody id="cmdStrategyTableBody" class="divide-y divide-[#122A21]">
+                      <!-- Populated dynamically -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="mt-3 p-2.5 rounded bg-yellow-500/10 border border-yellow-400/50 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                  <span class="text-xl">🏆</span>
+                  <div>
+                    <div class="text-[10px] text-yellow-200">Recommended Strategy:</div>
+                    <div id="cmdRecommendedStrategy" class="text-xs font-bold text-yellow-300">
+                      2 Stops (Medium → Soft → Medium)
+                    </div>
+                  </div>
+                </div>
+                <span class="text-[#00FF9D] font-bold text-sm">✔</span>
+              </div>
+            </div>
+
+            <!-- Right Strategy Lap-Time Simulation Graph -->
+            <div class="lg:col-span-3 bg-[#030705] border border-[#163529] rounded-md p-3">
+              <div class="flex items-center justify-end gap-2.5 text-[10px] mb-1">
+                <span class="flex items-center gap-1 text-[#00FF9D]"><span class="w-2 h-2 rounded-full bg-[#00FF9D]"></span> 1 Stop</span>
+                <span class="flex items-center gap-1 text-yellow-300"><span class="w-2 h-2 rounded-full bg-yellow-300"></span> 2 Stops</span>
+                <span class="flex items-center gap-1 text-purple-400"><span class="w-2 h-2 rounded-full bg-purple-400"></span> 3 Stops</span>
+              </div>
+              <div class="w-full h-[185px]">
+                <svg id="svgCommandStrategyGraph" viewBox="0 0 340 185" class="w-full h-full overflow-visible"></svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TIER 3: "3. LIVE CIRCUIT TRACKER" (Animated Multi-Car GPS Map + Standings + Gauges) -->
+        <div class="f1-panel f1-panel-glow p-4">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+            <!-- Left Header -->
+            <div class="lg:col-span-2 pr-1">
+              <div class="text-[10px] font-bold text-purple-400 tracking-widest mb-1">GPS TRANSPONDER // 03</div>
+              <div class="text-xl font-bold tracking-wide text-[#00FF9D] leading-tight" style="font-family: var(--font-display);">
+                3. LIVE CIRCUIT<br />TRACKER
+              </div>
+              <p class="text-xs text-slate-300 mt-2.5 leading-relaxed font-sans">
+                Display moving cars on a circuit, live positions, sector timings and gaps between competitors.
+              </p>
+              <div class="f1-kerb-strip mt-3"></div>
+            </div>
+
+            <!-- Center Multi-Sector Neon Circuit Radar -->
+            <div class="lg:col-span-5 bg-[#030705] border border-[#163529] rounded-md p-2 relative overflow-hidden h-[235px]">
+              <svg id="svgCommandCircuitMap" viewBox="0 0 540 260" class="w-full h-full"></svg>
+            </div>
+
+            <!-- Live Race Standings Table -->
+            <div class="lg:col-span-3 bg-[#030705] border border-[#163529] rounded-md p-3 h-[235px] flex flex-col justify-between">
+              <div>
+                <div class="text-xs font-bold text-[#00FF9D] tracking-wider border-b border-[#142E24] pb-1.5 mb-1.5 flex justify-between">
+                  <span>LIVE RACE STANDINGS</span>
+                  <span class="text-[10px] text-slate-400">TIRE / GAP</span>
+                </div>
+                <table class="w-full text-left text-xs">
+                  <thead>
+                    <tr class="text-[10px] text-slate-400 border-b border-[#122A21]">
+                      <th class="py-1">#</th>
+                      <th class="py-1">Driver</th>
+                      <th class="py-1">Gap</th>
+                      <th class="py-1 text-right">Last Lap</th>
+                    </tr>
+                  </thead>
+                  <tbody id="cmdStandingsTableBody" class="divide-y divide-[#122A21]/60">
+                    <!-- Populated dynamically -->
+                  </tbody>
+                </table>
+              </div>
+              <div class="text-[10px] text-slate-400 flex justify-between pt-1 border-t border-[#122A21]">
+                <span>CLICK DRIVER TO LOCK TELEMETRY</span>
+                <span class="text-[#00FF9D]">SYNC OK</span>
+              </div>
+            </div>
+
+            <!-- Right Telemetry Gauges (Speed, RPM, Sector 1, DRS ON, Gap to Leader) -->
+            <div class="lg:col-span-2 grid grid-cols-2 gap-2">
+              <div class="bg-[#030705] border border-[#163529] rounded-md p-2.5">
+                <div class="text-[10px] text-slate-400">Speed</div>
+                <div id="gaugeSpeed" class="text-2xl font-bold text-white mt-0.5">312</div>
+                <div class="text-[10px] text-[#00FF9D]">km/h</div>
+              </div>
+              <div class="bg-[#030705] border border-[#163529] rounded-md p-2.5">
+                <div class="text-[10px] text-slate-400">RPM</div>
+                <div id="gaugeRpm" class="text-xl font-bold text-red-400 mt-1">11876</div>
+                <div class="w-full h-1.5 bg-slate-800 rounded mt-2 overflow-hidden">
+                  <div id="gaugeRpmBar" class="h-full bg-gradient-to-r from-emerald-400 via-yellow-400 to-red-500" style="width: 88%"></div>
+                </div>
+              </div>
+              <div class="bg-[#030705] border border-[#163529] rounded-md p-2.5">
+                <div class="text-[10px] text-slate-400">Sector 1</div>
+                <div id="gaugeSector1" class="text-lg font-bold text-white mt-0.5">28.4s</div>
+                <div class="w-full h-1 bg-gradient-to-r from-emerald-400 to-yellow-300 rounded mt-1.5"></div>
+              </div>
+              <div class="bg-[#030705] border border-[#163529] rounded-md p-2.5">
+                <div class="text-[10px] text-slate-400">DRS</div>
+                <div id="gaugeDrs" class="text-xl font-bold text-[#00FF9D] mt-0.5">ON</div>
+                <div class="text-[9px] text-slate-400">FLAP 85MM</div>
+              </div>
+              <div class="col-span-2 bg-[#030705] border border-[#163529] rounded-md p-2.5 text-center">
+                <div class="text-[10px] text-slate-400">Gap to Leader</div>
+                <div id="gaugeGapLeader" class="text-lg font-bold text-yellow-300 mt-0.5">+0.427 s</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====================================================================
+           MODULE 02: LIVE TELEMETRY (12-Channel Readouts + 6 Live Oscilloscopes)
+           ==================================================================== -->
+      <div id="mod_02_TELEMETRY" class="module-view space-y-3">
+        <div class="f1-panel p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 mb-3 border-b border-[#142E24]">
+            <h2 class="text-sm font-bold text-[#00FF9D]">02 // 12-CHANNEL REAL-TIME ECU TELEMETRY OSCILLOSCOPE</h2>
+            <span class="text-xs text-cyan-400">200Hz FIA STANDARD STREAM • ALL CHANNELS LIVE</span>
+          </div>
+          <div id="live12Grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-xs"></div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+          <div class="f1-panel p-3">
+            <div class="flex justify-between text-xs font-bold text-[#00FF9D] mb-2">
+              <span>CH 01 // SPEED VS TIME (KM/H)</span>
+              <span class="text-slate-400">VMAX: 352 KM/H</span>
+            </div>
+            <svg id="oscSpeed" viewBox="0 0 500 155" class="w-full h-[155px] bg-[#030705] border border-[#142E24] rounded"></svg>
+          </div>
+          <div class="f1-panel p-3">
+            <div class="flex justify-between text-xs font-bold text-cyan-400 mb-2">
+              <span>CH 02 // ENGINE RPM VS TIME (RPM)</span>
+              <span class="text-slate-400">REV LIMIT: 13,000 RPM</span>
+            </div>
+            <svg id="oscRpm" viewBox="0 0 500 155" class="w-full h-[155px] bg-[#030705] border border-[#142E24] rounded"></svg>
+          </div>
+          <div class="f1-panel p-3">
+            <div class="flex justify-between text-xs font-bold text-yellow-300 mb-2">
+              <span>CH 03 // THROTTLE (%) &amp; BRAKE PRESSURE (%)</span>
+              <span class="text-red-400">RED = BRAKE | GREEN = THROTTLE</span>
+            </div>
+            <svg id="oscPedals" viewBox="0 0 500 155" class="w-full h-[155px] bg-[#030705] border border-[#142E24] rounded"></svg>
+          </div>
+          <div class="f1-panel p-3">
+            <div class="flex justify-between text-xs font-bold text-purple-400 mb-2">
+              <span>CH 04 // GEAR SELECTION (1-8) VS DISTANCE</span>
+              <span class="text-slate-400">8-SPEED SEQUENTIAL</span>
+            </div>
+            <svg id="oscGear" viewBox="0 0 500 155" class="w-full h-[155px] bg-[#030705] border border-[#142E24] rounded"></svg>
+          </div>
+          <div class="f1-panel p-3">
+            <div class="flex justify-between text-xs font-bold text-orange-400 mb-2">
+              <span>CH 05 // PIRELLI TYRE CORE TEMPERATURE (°C)</span>
+              <span class="text-slate-400">OPTIMAL WINDOW: 90-106°C</span>
+            </div>
+            <svg id="oscTyreTemp" viewBox="0 0 500 155" class="w-full h-[155px] bg-[#030705] border border-[#142E24] rounded"></svg>
+          </div>
+          <div class="f1-panel p-3">
+            <div class="flex justify-between text-xs font-bold text-emerald-300 mb-2">
+              <span>CH 06 // ERS BATTERY SOC (%) &amp; FUEL FLOW</span>
+              <span class="text-slate-400">4MJ DEPLOY LIMIT</span>
+            </div>
+            <svg id="oscErs" viewBox="0 0 500 155" class="w-full h-[155px] bg-[#030705] border border-[#142E24] rounded"></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====================================================================
+           MODULE 03: CIRCUIT TRACKER (Full Broadcast Radar + Corner Cards)
+           ==================================================================== -->
+      <div id="mod_03_CIRCUIT" class="module-view space-y-3">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+          <div class="lg:col-span-3 f1-panel p-3 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between border-b border-[#142E24] pb-2 mb-2">
+                <span class="text-xs font-bold text-[#00FF9D]">FIA TIMING TOWER</span>
+                <span id="towerLapLabel" class="text-xs text-white font-bold">L42/58</span>
+              </div>
+              <div id="broadcastTimingTower" class="space-y-1.5 max-h-[430px] overflow-y-auto pr-1"></div>
+            </div>
+            <div class="mt-2 pt-2 border-t border-[#142E24] text-[10px] text-slate-400 flex justify-between">
+              <span>PURPLE = FASTEST SECTOR</span>
+              <span class="text-emerald-400">DRS ARMED</span>
+            </div>
+          </div>
+
+          <div class="lg:col-span-9 f1-panel p-4 flex flex-col justify-between">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <div>
+                <span id="fullMapCircuitName" class="text-sm font-bold text-white uppercase">BAHRAIN INTERNATIONAL CIRCUIT</span>
+                <span class="text-xs text-[#00FF9D] ml-2">• LIVE GPS TRANSPONDER &amp; DRS ZONES</span>
+              </div>
+              <div class="flex items-center gap-3 text-xs">
+                <span class="flex items-center gap-1 text-[#00FF9D]"><span class="w-3 h-1.5 bg-[#00FF9D] inline-block"></span> S1</span>
+                <span class="flex items-center gap-1 text-yellow-300"><span class="w-3 h-1.5 bg-yellow-300 inline-block"></span> S2</span>
+                <span class="flex items-center gap-1 text-fuchsia-400"><span class="w-3 h-1.5 bg-fuchsia-500 inline-block"></span> S3</span>
+              </div>
+            </div>
+            <div class="relative w-full h-[420px] bg-[#030705] border border-[#142E24] rounded overflow-hidden">
+              <svg id="svgFullBroadcastCircuit" viewBox="0 0 760 420" class="w-full h-full"></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====================================================================
+           MODULE 04: TYRE DEGRADATION MODEL
+           ==================================================================== -->
+      <div id="mod_04_TYRE" class="module-view space-y-3">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+          <div class="lg:col-span-4 f1-panel p-4 space-y-4">
+            <div class="text-xs font-bold text-[#00FF9D] border-b border-[#142E24] pb-2">
+              04 // PIRELLI MATHEMATICAL DEGRADATION SIMULATOR
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-400">TRACK SURFACE TEMPERATURE</span>
+                <span id="lblTyreTrackTemp" class="text-orange-400 font-bold">34°C</span>
+              </div>
+              <input id="rngTyreTrackTemp" type="range" min="18" max="55" value="34" oninput="renderTyreDegradationModule()" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-400">AMBIENT AIR TEMPERATURE</span>
+                <span id="lblTyreAmbTemp" class="text-cyan-400 font-bold">25°C</span>
+              </div>
+              <input id="rngTyreAmbTemp" type="range" min="12" max="42" value="25" oninput="renderTyreDegradationModule()" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-400">DRIVER PUSH AGGRESSION</span>
+                <span id="lblTyrePush" class="text-yellow-300 font-bold">100%</span>
+              </div>
+              <input id="rngTyrePush" type="range" min="70" max="140" value="100" oninput="renderTyreDegradationModule()" />
+            </div>
+            <div class="p-3 bg-[#030705] border border-[#142E24] rounded text-[11px] text-slate-300 space-y-1.5 leading-relaxed">
+              <div class="text-[#00FF9D] font-bold">THERMAL &amp; MECHANICAL CLIFF EQUATION:</div>
+              <p>Models non-linear grip decay across C5 Soft, C3 Medium, and C1 Hard compounds. Once compound wear exceeds its critical carcass threshold (Soft: 62%, Med: 72%, Hard: 82%), lap-time loss escalates quadratically.</p>
+            </div>
+          </div>
+
+          <div class="lg:col-span-8 f1-panel p-4">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-[#00FF9D]">PIRELLI COMPOUND GRIP &amp; LAP-TIME DEGRADATION CURVES</span>
+              <div class="flex gap-3 text-xs">
+                <span class="text-red-400 font-bold">● SOFT (C5)</span>
+                <span class="text-yellow-300 font-bold">● MEDIUM (C3)</span>
+                <span class="text-white font-bold">● HARD (C1)</span>
+              </div>
+            </div>
+            <svg id="svgTyreCurve" viewBox="0 0 680 280" class="w-full h-[290px] bg-[#030705] border border-[#142E24] rounded"></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====================================================================
+           MODULE 05: RACE STRATEGY & PIT STOP OPTIMIZER
+           ==================================================================== -->
+      <div id="mod_05_STRATEGY" class="module-view space-y-3">
+        <div class="f1-panel p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#142E24] pb-3 mb-3">
+            <div>
+              <h2 class="text-sm font-bold text-[#00FF9D]">05 // PIT-WALL STINT &amp; UNDERCUT STRATEGY MATRIX</h2>
+              <p class="text-xs text-slate-400 mt-0.5">Models pit-lane time loss, fuel mass penalty (0.032s/kg), and Safety Car probability.</p>
+            </div>
+            <button onclick="triggerImmediatePitStop()" class="px-4 py-2 rounded bg-red-500/20 border border-red-500 text-red-300 text-xs font-bold hover:bg-red-500/35">
+              🔧 CALL DRIVER TO BOX THIS LAP
+            </button>
+          </div>
+          <div id="strategyCardsContainer" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+        </div>
+      </div>
+
+      <!-- ====================================================================
+           MODULE 06: DRIVER COMPARISON
+           ==================================================================== -->
+      <div id="mod_06_COMPARISON" class="module-view space-y-3">
+        <div class="f1-panel p-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#142E24] pb-3 mb-3">
+            <span class="text-sm font-bold text-[#00FF9D]">06 // HEAD-TO-HEAD DRIVER TELEMETRY COMPARISON</span>
+            <div class="flex items-center gap-3 text-xs">
+              <select id="cmpDriverA" onchange="renderDriverComparisonModule()" class="eng-num-input text-[#00FF9D]">
+                <option value="VER">VER (Max Verstappen)</option>
+                <option value="HAM">HAM (Lewis Hamilton)</option>
+                <option value="LEC">LEC (Charles Leclerc)</option>
+                <option value="NOR">NOR (Lando Norris)</option>
+              </select>
+              <span class="text-slate-400">VS</span>
+              <select id="cmpDriverB" onchange="renderDriverComparisonModule()" class="eng-num-input text-yellow-300">
+                <option value="HAM">HAM (Lewis Hamilton)</option>
+                <option value="VER">VER (Max Verstappen)</option>
+                <option value="LEC">LEC (Charles Leclerc)</option>
+                <option value="NOR">NOR (Lando Norris)</option>
+              </select>
+            </div>
+          </div>
+          <div id="cmpMetricsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3"></div>
+          <svg id="svgDriverCompare" viewBox="0 0 720 230" class="w-full h-[240px] bg-[#030705] border border-[#142E24] rounded"></svg>
+        </div>
+      </div>
+
+      <!-- ====================================================================
+           MODULE 07: LAP ANALYSIS
+           ==================================================================== -->
+      <div id="mod_07_LAP_ANALYSIS" class="module-view space-y-3">
+        <div class="f1-panel p-4">
+          <div class="text-sm font-bold text-[#00FF9D] border-b border-[#142E24] pb-2 mb-3">
+            07 // SECTOR DOMINANCE &amp; LAP-BY-LAP PROGRESSION ANALYSIS
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3 text-xs">
+            <div class="bg-[#030705] border border-[#142E24] p-3 rounded">
+              <div class="text-slate-400 text-[10px]">FASTEST LAP (OVERALL PURPLE)</div>
+              <div class="text-lg font-bold text-fuchsia-400 mt-0.5">1:31.624</div>
+            </div>
+            <div class="bg-[#030705] border border-[#142E24] p-3 rounded">
+              <div class="text-slate-400 text-[10px]">STINT AVERAGE PACE</div>
+              <div class="text-lg font-bold text-[#00FF9D] mt-0.5">1:32.410</div>
+            </div>
+            <div class="bg-[#030705] border border-[#142E24] p-3 rounded">
+              <div class="text-slate-400 text-[10px]">SLOWEST LAP (PIT OUT-LAP)</div>
+              <div class="text-lg font-bold text-yellow-300 mt-0.5">1:34.890</div>
+            </div>
+            <div class="bg-[#030705] border border-[#142E24] p-3 rounded">
+              <div class="text-slate-400 text-[10px]">THEORETICAL OPTIMAL</div>
+              <div class="text-lg font-bold text-cyan-400 mt-0.5">1:31.412</div>
+            </div>
+          </div>
+          <svg id="svgLapAnalysisChart" viewBox="0 0 720 220" class="w-full h-[230px] bg-[#030705] border border-[#142E24] rounded"></svg>
+        </div>
+      </div>
+
+      <!-- ====================================================================
+           MODULE 08: RACE SIMULATOR (Grand Prix Race Director Console)
+           ==================================================================== -->
+      <div id="mod_08_RACE_SIM" class="module-view space-y-3">
+        <div class="f1-panel p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#142E24] pb-2 mb-3">
+            <span class="text-sm font-bold text-[#00FF9D]">08 // FIA RACE DIRECTOR &amp; PIT-WALL TELEMETRY STREAM</span>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="handleFlagChange('SAFETY CAR')" class="px-3 py-1 rounded bg-amber-500/20 border border-amber-400 text-amber-300 text-xs font-bold">DEPLOY SAFETY CAR</button>
+              <button onclick="handleFlagChange('VIRTUAL SAFETY CAR')" class="px-3 py-1 rounded bg-yellow-500/20 border border-yellow-400 text-yellow-300 text-xs font-bold">DEPLOY VSC</button>
+              <button onclick="handleFlagChange('GREEN FLAG')" class="px-3 py-1 rounded bg-emerald-500/20 border border-emerald-400 text-emerald-300 text-xs font-bold">GREEN FLAG RESUME</button>
+            </div>
+          </div>
+          <div id="fiaEventStream" class="space-y-1.5 max-h-[340px] overflow-y-auto text-xs"></div>
+        </div>
+      </div>
+
+      <!-- ====================================================================
+           MODULE 09: ADVANCED RACE ENGINEERING LAB
+           ==================================================================== -->
+      <div id="mod_09_ENG_LAB" class="module-view space-y-3">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="f1-panel p-4 space-y-3">
+            <div class="text-xs font-bold text-[#00FF9D] border-b border-[#142E24] pb-2">AERO DOWNFORCE &amp; DRAG LAB</div>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-400">REAR WING FLAP ANGLE</span>
+                <span id="lblLabWing" class="text-[#00FF9D] font-bold">26°</span>
+              </div>
+              <input id="rngLabWing" type="range" min="10" max="45" value="26" oninput="updateEngineeringLabModule()" />
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="bg-[#030705] border border-[#142E24] p-2.5 rounded">
+                <div class="text-[10px] text-slate-400">DRAG COEFF (Cd)</div>
+                <div id="valLabCd" class="text-base font-bold text-white mt-0.5">0.912</div>
+              </div>
+              <div class="bg-[#030705] border border-[#142E24] p-2.5 rounded">
+                <div class="text-[10px] text-slate-400">PEAK DOWNFORCE</div>
+                <div id="valLabDf" class="text-base font-bold text-cyan-400 mt-0.5">28.4 kN</div>
+              </div>
+              <div class="bg-[#030705] border border-[#142E24] p-2.5 rounded">
+                <div class="text-[10px] text-slate-400">VMAX (DRS OPEN)</div>
+                <div id="valLabVmax" class="text-base font-bold text-[#00FF9D] mt-0.5">340 km/h</div>
+              </div>
+              <div class="bg-[#030705] border border-[#142E24] p-2.5 rounded">
+                <div class="text-[10px] text-slate-400">PEAK CORNER G</div>
+                <div id="valLabG" class="text-base font-bold text-yellow-300 mt-0.5">4.47 G</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="f1-panel p-4 space-y-3">
+            <div class="text-xs font-bold text-yellow-300 border-b border-[#142E24] pb-2">UNDERCUT / OVERCUT SOLVER</div>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-400">GAP TO RIVAL AHEAD</span>
+                <span id="lblLabGap" class="text-white font-bold">1.40 s</span>
+              </div>
+              <input id="rngLabGap" type="range" min="2" max="35" value="14" oninput="updateEngineeringLabModule()" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-400">RIVAL TYRE WEAR</span>
+                <span id="lblLabWear" class="text-red-400 font-bold">65%</span>
+              </div>
+              <input id="rngLabWear" type="range" min="20" max="95" value="65" oninput="updateEngineeringLabModule()" />
+            </div>
+            <div class="bg-[#030705] border border-[#142E24] p-3 rounded text-xs space-y-1">
+              <div class="flex justify-between">
+                <span class="text-slate-400">Fresh Out-Lap Gain:</span>
+                <span id="valLabGain" class="text-[#00FF9D] font-bold">+2.33 s</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">Post-Stop Net Verdict:</span>
+                <span id="valLabVerdict" class="text-[#00FF9D] font-bold">UNDERCUT SUCCESS (+0.93s)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="f1-panel p-4 space-y-3">
+            <div class="text-xs font-bold text-cyan-400 border-b border-[#142E24] pb-2">DRS OVERTAKE &amp; CARBON BRAKE LAB</div>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="bg-[#030705] border border-[#142E24] p-2.5 rounded">
+                <div class="text-[10px] text-slate-400">DRS OVERTAKE PROB</div>
+                <div id="valLabDrsProb" class="text-lg font-bold text-[#00FF9D] mt-0.5">84%</div>
+              </div>
+              <div class="bg-[#030705] border border-[#142E24] p-2.5 rounded">
+                <div class="text-[10px] text-slate-400">CARBON DISC TEMP</div>
+                <div id="valLabBrakeTemp" class="text-lg font-bold text-orange-400 mt-0.5">680°C</div>
+              </div>
+              <div class="col-span-2 bg-[#030705] border border-[#142E24] p-2.5 rounded">
+                <div class="text-[10px] text-slate-400">FUEL MASS LAP PENALTY</div>
+                <div id="valLabFuelPenalty" class="text-sm font-bold text-yellow-300 mt-0.5">+0.89s / lap (28.0 kg remaining)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ========================================================================
+       4. INTERACTIVE F1 ENGINEERING GLOSSARY MODAL
+       ======================================================================== -->
+  <div id="glossaryModal" class="fixed inset-0 bg-black/80 z-50 hidden flex items-center justify-center p-4">
+    <div class="f1-panel f1-panel-glow max-w-xl w-full p-5 space-y-3">
+      <div class="flex items-center justify-between border-b border-[#142E24] pb-2">
+        <span class="text-sm font-bold text-[#00FF9D]">FIA FORMULA 1 RACE ENGINEERING GLOSSARY</span>
+        <button onclick="toggleGlossaryModal()" class="text-xs text-slate-400 hover:text-white">✕ CLOSE</button>
+      </div>
+      <div class="space-y-2.5 text-xs text-slate-300 leading-relaxed">
+        <div class="p-2.5 bg-[#030705] border border-[#142E24] rounded">
+          <strong class="text-[#00FF9D]">DRS (Drag Reduction System):</strong> Opens the rear wing flap by 85mm in designated zones when within 1.0s of the car ahead at the detection loop, cutting aerodynamic drag by ~18% (+14–18 km/h top speed).
+        </div>
+        <div class="p-2.5 bg-[#030705] border border-[#142E24] rounded">
+          <strong class="text-cyan-400">ERS (Energy Recovery System — MGU-K &amp; MGU-H):</strong> Harvests kinetic energy under braking (up to 2MJ/lap) and thermal exhaust energy, deploying 120kW (160 bhp) electrical boost up to 4MJ/lap.
+        </div>
+        <div class="p-2.5 bg-[#030705] border border-[#142E24] rounded">
+          <strong class="text-yellow-300">Undercut vs Overcut:</strong> Pitting 1–2 laps earlier than a rival to exploit fresh Pirelli tyre grip on the out-lap and jump ahead when the rival stops.
+        </div>
+        <div class="p-2.5 bg-[#030705] border border-[#142E24] rounded">
+          <strong class="text-fuchsia-400">Mini-Sectors (Purple / Green / Yellow):</strong> FIA marshalling micro-sectors. Purple indicates overall fastest session sector, Green indicates driver personal best, Yellow indicates slower than personal best.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Non-Blocking F1 Pit-Wall Notification Toast -->
+  <div id="pitWallToast" class="fixed bottom-5 right-5 z-50 hidden bg-[#07140F] border border-[#00FF9D] text-emerald-300 px-4 py-2.5 rounded shadow-[0_10px_30px_rgba(0,0,0,0.85)] text-xs font-mono">
+    <span id="pitWallToastMsg">PIT-WALL NOTIFICATION</span>
+  </div>
+
+  <!-- ========================================================================
+       5. EMBEDDED VANILLA JAVASCRIPT F1 PHYSICS & TELEMETRY SIMULATION ENGINE
+       ======================================================================== -->
+  <script>
+    const CIRCUITS = {
+      bahrain: {
+        name: 'Bahrain International Circuit (5.412 KM)',
+        baseLap: 91.8,
+        totalLaps: 58,
+        pitLoss: 22.4,
+        trackTemp: 34.2,
+        airTemp: 25.8,
+        wind: '14.2 km/h NW (Headwind T1)',
+        points: [
+          [110, 215], [390, 215], [455, 190], [430, 140], [350, 95],
+          [385, 45], [270, 32], [190, 65], [240, 120], [180, 155],
+          [120, 75], [75, 110], [72, 195], [110, 215]
+        ]
+      },
+      monaco: {
+        name: 'Circuit de Monaco (3.337 KM)',
+        baseLap: 72.9,
+        totalLaps: 78,
+        pitLoss: 19.4,
+        trackTemp: 38.5,
+        airTemp: 24.1,
+        wind: '6.4 km/h SE (Harbor Breeze)',
+        points: [
+          [130, 200], [275, 155], [395, 85], [465, 55], [480, 95],
+          [420, 135], [445, 175], [340, 205], [200, 218], [95, 222],
+          [75, 195], [130, 200]
+        ]
+      },
+      silverstone: {
+        name: 'Silverstone Circuit (5.891 KM)',
+        baseLap: 87.8,
+        totalLaps: 52,
+        pitLoss: 20.6,
+        trackTemp: 27.4,
+        airTemp: 19.2,
+        wind: '21.5 km/h SW (Crosswind Maggotts)',
+        points: [
+          [160, 210], [340, 212], [435, 170], [375, 125], [305, 130],
+          [330, 80], [450, 62], [470, 34], [345, 28], [210, 52],
+          [110, 115], [125, 180], [160, 210]
+        ]
+      },
+      monza: {
+        name: 'Autodromo Nazionale Monza (5.793 KM)',
+        baseLap: 81.4,
+        totalLaps: 53,
+        pitLoss: 24.2,
+        trackTemp: 36.8,
+        airTemp: 27.5,
+        wind: '8.1 km/h N (Low Drag Config)',
+        points: [
+          [140, 212], [455, 212], [475, 185], [395, 95], [360, 42],
+          [295, 42], [275, 90], [215, 135], [90, 185], [85, 208], [140, 212]
+        ]
+      },
+      spa: {
+        name: 'Circuit de Spa-Francorchamps (7.004 KM)',
+        baseLap: 105.6,
+        totalLaps: 44,
+        pitLoss: 21.5,
+        trackTemp: 22.9,
+        airTemp: 16.4,
+        wind: '18.0 km/h W (Kemmel Tailwind)',
+        points: [
+          [115, 195], [175, 222], [245, 165], [410, 102], [475, 75],
+          [450, 38], [355, 65], [320, 115], [250, 95], [215, 45],
+          [135, 82], [92, 155], [115, 195]
+        ]
+      },
+      suzuka: {
+        name: 'Suzuka International Racing Course (5.807 KM)',
+        baseLap: 90.5,
+        totalLaps: 53,
+        pitLoss: 22.1,
+        trackTemp: 29.6,
+        airTemp: 21.8,
+        wind: '12.4 km/h E (130R Crosswind)',
+        points: [
+          [335, 198], [465, 168], [440, 115], [340, 125], [255, 132],
+          [225, 82], [135, 48], [75, 78], [105, 148], [225, 140], [335, 198]
+        ]
+      },
+      cota: {
+        name: 'Circuit of the Americas (5.513 KM)',
+        baseLap: 95.4,
+        totalLaps: 56,
+        pitLoss: 20.8,
+        trackTemp: 39.2,
+        airTemp: 29.0,
+        wind: '16.8 km/h S (High Thermal Deg)',
+        points: [
+          [145, 210], [78, 175], [180, 128], [275, 85], [470, 38],
+          [445, 98], [265, 152], [315, 185], [395, 162], [415, 205],
+          [285, 222], [145, 210]
+        ]
+      }
+    };
+
+    const DRIVERS = [
+      { code: 'VER', name: 'Max Verstappen', team: 'Red Bull', color: '#3B82F6', compound: 'M', progress: 0.92, gap: 0.0, lastLap: '1:32.048', wear: 18.4, fuel: 28.6, ers: 84 },
+      { code: 'HAM', name: 'Lewis Hamilton', team: 'Mercedes', color: '#00FF9D', compound: 'M', progress: 0.87, gap: 0.427, lastLap: '1:32.475', wear: 19.8, fuel: 28.8, ers: 79 },
+      { code: 'LEC', name: 'Charles Leclerc', team: 'Ferrari', color: '#EF4444', compound: 'S', progress: 0.78, gap: 1.102, lastLap: '1:33.150', wear: 24.5, fuel: 28.5, ers: 72 },
+      { code: 'NOR', name: 'Lando Norris', team: 'McLaren', color: '#F59E0B', compound: 'M', progress: 0.69, gap: 1.876, lastLap: '1:33.924', wear: 20.1, fuel: 28.9, ers: 88 },
+      { code: 'SAI', name: 'Carlos Sainz', team: 'Ferrari', color: '#EF4444', compound: 'H', progress: 0.61, gap: 2.341, lastLap: '1:34.389', wear: 14.2, fuel: 29.0, ers: 81 },
+      { code: 'PIA', name: 'Oscar Piastri', team: 'McLaren', color: '#F59E0B', compound: 'S', progress: 0.54, gap: 2.915, lastLap: '1:34.502', wear: 25.4, fuel: 28.7, ers: 75 },
+      { code: 'RUS', name: 'George Russell', team: 'Mercedes', color: '#00E5FF', compound: 'M', progress: 0.46, gap: 3.640, lastLap: '1:34.718', wear: 21.0, fuel: 28.4, ers: 68 },
+      { code: 'ALO', name: 'Fernando Alonso', team: 'Aston Martin', color: '#10B981', compound: 'H', progress: 0.38, gap: 4.380, lastLap: '1:34.910', wear: 15.6, fuel: 29.1, ers: 90 },
+      { code: 'GAS', name: 'Pierre Gasly', team: 'Alpine', color: '#38BDF8', compound: 'H', progress: 0.29, gap: 5.812, lastLap: '1:35.240', wear: 16.8, fuel: 29.2, ers: 77 },
+      { code: 'ALB', name: 'Alex Albon', team: 'Williams', color: '#60A5FA', compound: 'M', progress: 0.19, gap: 7.105, lastLap: '1:35.510', wear: 22.9, fuel: 28.9, ers: 82 }
+    ];
+
+    const RADIO_MESSAGES = [
+      '"GP to VER: Mode Push, target +0.3s in Sector 2, watch rear surface temps exiting Turn 10."',
+      '"Bono to HAM: Gap to VER ahead is 0.42s, DRS enabled on main straight. Strat Mode 6."',
+      '"Xavi to LEC: Box opposite NOR, undercut window is open (+1.85s fresh C5 Soft advantage)."',
+      '"FIA RACE CONTROL: Track surface grip evolution at 98.4%. Wind 14.2 km/h NW."',
+      '"Will to NOR: Multi-Switch B-BAL +0.5% Front for Turn 14 heavy braking zone."'
+    ];
+
+    const state = {
+      circuitKey: 'bahrain',
+      focusDriver: 'VER',
+      flag: 'GREEN FLAG',
+      running: true,
+      speedMultiplier: 1,
+      lap: 42,
+      totalLaps: 58,
+      raceClockSec: 4386.4,
+      overlayChannel: 'SPEED',
+      ersModeIdx: 2,
+      ersModes: ['BUILD', 'BALANCED', 'OVERTAKE', 'QUALI'],
+      brakeBias: 56.5,
+      radioIdx: 0,
+      liveHistory: []
+    };
+
+    // Seed initial 44 telemetry samples
+    for (let i = 0; i < 44; i++) {
+      const t = i * 0.2;
+      const spd = Math.round(220 + 95 * Math.sin(t * 0.85) + 20 * Math.cos(t * 2.1));
+      state.liveHistory.push({
+        speed: Math.max(82, Math.min(344, spd)),
+        rpm: Math.round(8900 + (spd / 345) * 3900),
+        throttle: spd > 210 ? 100 : Math.round(30 + (spd / 210) * 65),
+        brake: spd < 155 ? Math.round(92 - spd * 0.4) : 0,
+        gear: Math.min(8, Math.max(2, Math.ceil(spd / 43))),
+        temp: Math.round(97 + Math.sin(t) * 6),
+        ers: Math.round(80 + Math.cos(t * 0.5) * 10)
+      });
+    }
+
+    function notifyPitWall(msg) {
+      const box = document.getElementById('pitWallToast');
+      const txt = document.getElementById('pitWallToastMsg');
+      txt.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => box.classList.add('hidden'), 3400);
+    }
+
+    function formatClock(sec) {
+      const hrs = Math.floor(sec / 3600);
+      const mins = Math.floor((sec % 3600) / 60);
+      const rem = (sec % 60).toFixed(1);
+      return `0${hrs}:${mins < 10 ? '0' + mins : mins}:${rem < 10 ? '0' + rem : rem}`;
+    }
+
+    function formatLap(sec) {
+      const m = Math.floor(sec / 60);
+      const s = (sec % 60).toFixed(3);
+      return `${m}:${s < 10 ? '0' + s : s}`;
+    }
+
+    function getPointOnTrack(pts, norm) {
+      const clean = ((norm % 1) + 1) % 1;
+      let total = 0;
+      const segs = [];
+      for (let i = 0; i < pts.length - 1; i++) {
+        const dx = pts[i + 1][0] - pts[i][0];
+        const dy = pts[i + 1][1] - pts[i][1];
+        const len = Math.hypot(dx, dy);
+        segs.push({ p1: pts[i], p2: pts[i + 1], len });
+        total += len;
+      }
+      const target = clean * total;
+      let acc = 0;
+      for (const s of segs) {
+        if (acc + s.len >= target) {
+          const r = s.len > 0 ? (target - acc) / s.len : 0;
+          return {
+            x: s.p1[0] + (s.p2[0] - s.p1[0]) * r,
+            y: s.p1[1] + (s.p2[1] - s.p1[1]) * r
+          };
+        }
+        acc += s.len;
+      }
+      return { x: pts[0][0], y: pts[0][1] };
+    }
+
+    // Initialize 15-LED Shift Light Bar
+    function initShiftLightBar() {
+      const container = document.getElementById('shiftLedsContainer');
+      if (!container) return;
+      let html = '';
+      for (let i = 0; i < 15; i++) {
+        html += `<div id="rpmLed_${i}" class="rpm-led"></div>`;
+      }
+      container.innerHTML = html;
+    }
+
+    function updateShiftLightBar(rpm) {
+      for (let i = 0; i < 15; i++) {
+        const led = document.getElementById(`rpmLed_${i}`);
+        if (!led) continue;
+        const threshold = 8600 + i * 290;
+        led.className = 'rpm-led';
+        if (rpm >= threshold) {
+          if (i < 5) led.classList.add('on-green');
+          else if (i < 10) led.classList.add('on-yellow');
+          else if (i < 13) led.classList.add('on-red');
+          else led.classList.add('on-blue');
+        }
+      }
+    }
+
+    // Section 1: Telemetry Overlay Graph
+    function setOverlayChannel(ch) {
+      state.overlayChannel = ch;
+      document.querySelectorAll('#overlayTabGroup button').forEach((b) => {
+        b.classList.toggle('active', b.getAttribute('data-ch') === ch);
+      });
+      renderCommandOverlayGraph();
+    }
+
+    function renderCommandOverlayGraph() {
+      const svg = document.getElementById('svgCommandOverlay');
+      if (!svg) return;
+      const metric = state.overlayChannel;
+      const W = 680, H = 190, padL = 42, padR = 18, padT = 16, padB = 28;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const stations = 42;
+      const ptsLap12 = [];
+      const ptsLap13 = [];
+
+      for (let i = 0; i <= stations; i++) {
+        const u = i / stations;
+        const x = padL + u * plotW;
+
+        const wave =
+          0.35 +
+          0.58 * Math.abs(Math.sin(u * Math.PI * 3.15)) -
+          (Math.abs(u - 0.3) < 0.08 ? 0.32 : 0) -
+          (Math.abs(u - 0.58) < 0.08 ? 0.25 : 0) -
+          (Math.abs(u - 0.91) < 0.07 ? 0.45 : 0);
+
+        const clean12 = Math.max(0.18, Math.min(0.96, wave));
+        const clean13 = Math.max(0.12, Math.min(0.94, wave - (u > 0.52 ? 0.07 : 0.025)));
+
+        let val12 = clean12;
+        let val13 = clean13;
+
+        if (metric === 'THROTTLE') {
+          val12 = clean12 > 0.5 ? 0.95 : 0.2;
+          val13 = clean13 > 0.52 ? 0.92 : 0.15;
+        } else if (metric === 'BRAKE') {
+          val12 = clean12 < 0.45 ? 0.88 : 0.04;
+          val13 = clean13 < 0.48 ? 0.95 : 0.04;
+        } else if (metric === 'GEAR') {
+          val12 = Math.round(clean12 * 8) / 8;
+          val13 = Math.round(clean13 * 7.6) / 8;
+        }
+
+        const y12 = padT + (1 - val12) * plotH;
+        const y13 = padT + (1 - val13) * plotH;
+        ptsLap12.push(`${x.toFixed(1)},${y12.toFixed(1)}`);
+        ptsLap13.push(`${x.toFixed(1)},${y13.toFixed(1)}`);
+      }
+
+      const calloutIdx = Math.round(0.58 * stations);
+      const [cx12, cy12] = ptsLap12[calloutIdx].split(',').map(Number);
+      const [cx13, cy13] = ptsLap13[calloutIdx].split(',').map(Number);
+
+      const yMax = metric === 'SPEED' ? '300' : metric === 'RPM' ? '13k' : metric === 'GEAR' ? 'G8' : '100%';
+      const yMid = metric === 'SPEED' ? '200' : metric === 'RPM' ? '9k' : metric === 'GEAR' ? 'G5' : '50%';
+      const yLow = metric === 'SPEED' ? '100' : metric === 'RPM' ? '5k' : metric === 'GEAR' ? 'G2' : '25%';
+
+      svg.innerHTML = `
+        <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="#122A21" />
+        <line x1="${padL}" y1="${padT + plotH * 0.33}" x2="${W - padR}" y2="${padT + plotH * 0.33}" stroke="#122A21" />
+        <line x1="${padL}" y1="${padT + plotH * 0.66}" x2="${W - padR}" y2="${padT + plotH * 0.66}" stroke="#122A21" />
+        <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="#19382C" />
+
+        <text x="${padL - 8}" y="${padT + 4}" text-anchor="end" fill="#94A3B8" font-size="10">${yMax}</text>
+        <text x="${padL - 8}" y="${padT + plotH * 0.33 + 4}" text-anchor="end" fill="#94A3B8" font-size="10">${yMid}</text>
+        <text x="${padL - 8}" y="${padT + plotH * 0.66 + 4}" text-anchor="end" fill="#94A3B8" font-size="10">${yLow}</text>
+        <text x="${padL - 8}" y="${padT + plotH + 4}" text-anchor="end" fill="#94A3B8" font-size="10">0</text>
+
+        <text x="${padL}" y="${H - 6}" text-anchor="middle" fill="#94A3B8" font-size="10">0m</text>
+        <text x="${padL + plotW * 0.2}" y="${H - 6}" text-anchor="middle" fill="#94A3B8" font-size="10">1000m</text>
+        <text x="${padL + plotW * 0.4}" y="${H - 6}" text-anchor="middle" fill="#94A3B8" font-size="10">2000m</text>
+        <text x="${padL + plotW * 0.6}" y="${H - 6}" text-anchor="middle" fill="#94A3B8" font-size="10">3000m</text>
+        <text x="${padL + plotW * 0.8}" y="${H - 6}" text-anchor="middle" fill="#94A3B8" font-size="10">4000m</text>
+        <text x="${padL + plotW}" y="${H - 6}" text-anchor="middle" fill="#94A3B8" font-size="10">5000m</text>
+
+        <line x1="${cx12}" y1="${padT}" x2="${cx12}" y2="${padT + plotH}" stroke="#00E5FF" stroke-width="1" stroke-dasharray="3 3" />
+        <polyline points="${ptsLap12.join(' ')}" fill="none" stroke="#00FF9D" stroke-width="2.5" class="glow-emerald" />
+        <polyline points="${ptsLap13.join(' ')}" fill="none" stroke="#FACC15" stroke-width="2.2" stroke-dasharray="6 4" class="glow-yellow" />
+
+        <circle cx="${cx12}" cy="${cy12}" r="4.5" fill="#00FF9D" stroke="#050A08" stroke-width="1.5" />
+        <circle cx="${cx13}" cy="${cy13}" r="4.5" fill="#FACC15" stroke="#050A08" stroke-width="1.5" />
+
+        <g transform="translate(${cx12 + 12}, ${Math.min(cy12, cy13) - 10})">
+          <rect width="144" height="60" rx="5" fill="#06110D" stroke="#1E4637" stroke-width="1.2" opacity="0.95" />
+          <circle cx="12" cy="15" r="3.5" fill="#FACC15" />
+          <text x="22" y="18" fill="#F8FAFC" font-size="10">Lap 13: 198 km/h</text>
+          <circle cx="12" cy="31" r="3.5" fill="#00FF9D" />
+          <text x="22" y="34" fill="#F8FAFC" font-size="10">Lap 12: 215 km/h</text>
+          <text x="22" y="50" fill="#EF4444" font-size="10" font-weight="bold">-17 km/h apex loss</text>
+        </g>
+      `;
+    }
+
+    // Section 2: Intelligent Pit Strategy Calculator
+    function calculatePitStrategies(toast = false) {
+      const laps = Math.max(20, Number(document.getElementById('inpStratLaps').value) || 58);
+      const pitLoss = Math.max(12, Number(document.getElementById('inpStratPitLoss').value) || 22.4);
+      const scProb = Math.min(100, Math.max(0, Number(document.getElementById('inpStratScProb').value) || 15));
+      const trackTemp = Number(document.getElementById('inpStratTemp').value) || 32;
+
+      const cir = CIRCUITS[state.circuitKey];
+      const effectivePit = pitLoss * (1 - (scProb / 100) * 0.35);
+      const tempPenalty = Math.max(0, (trackTemp - 28) * 0.032);
+
+      const oneStopTotal = laps * (cir.baseLap + 0.45 + tempPenalty * 1.3) + effectivePit;
+      const twoStopTotal = laps * (cir.baseLap - 0.12 + tempPenalty * 0.85) + effectivePit * 1.92;
+      const threeStopTotal = laps * (cir.baseLap - 0.32 + tempPenalty * 0.65) + effectivePit * 2.88;
+
+      const rows = [
+        { id: '1stop', label: '1 Stop (M-H)', chain: '1 Stop (Medium → Hard)', stops: 1, total: oneStopTotal, fuel: '8.5 kg', color: '#00FF9D' },
+        { id: '2stop', label: '2 Stops (M-S-M)', chain: '2 Stops (Medium → Soft → Medium)', stops: 2, total: twoStopTotal, fuel: '8.7 kg', color: '#FACC15' },
+        { id: '3stop', label: '3 Stops (S-M-S)', chain: '3 Stops (Soft → Medium → Soft → Soft)', stops: 3, total: threeStopTotal, fuel: '8.9 kg', color: '#D946EF' }
+      ];
+
+      const sorted = [...rows].sort((a, b) => a.total - b.total);
+      rows.forEach((r) => {
+        r.rank = sorted.findIndex((s) => s.id === r.id) + 1;
+        r.avgLap = r.total / laps;
+      });
+
+      const tbody = document.getElementById('cmdStrategyTableBody');
+      if (tbody) {
+        tbody.innerHTML = rows
+          .map((r) => {
+            const best = r.rank === 1;
+            return `
+              <tr class="${best ? 'bg-yellow-500/15 text-yellow-200 font-bold' : 'text-slate-300'}">
+                <td class="py-2 flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${r.color}"></span>
+                  <span>${r.label}</span>
+                </td>
+                <td class="py-2">${r.stops}</td>
+                <td class="py-2">${formatClock(r.total)}</td>
+                <td class="py-2">${formatLap(r.avgLap)}</td>
+                <td class="py-2">${r.fuel}</td>
+                <td class="py-2 text-right font-bold ${best ? 'text-yellow-300' : 'text-[#00FF9D]'}">
+                  P${r.rank} ${best ? '🏆' : ''}
+                </td>
+              </tr>
+            `;
+          })
+          .join('');
+      }
+
+      document.getElementById('cmdRecommendedStrategy').textContent = sorted[0].chain;
+
+      // Render Strategy Lap-Time Graph
+      const svg = document.getElementById('svgCommandStrategyGraph');
+      if (svg) {
+        const W = 340, H = 185, padL = 32, padR = 12, padT = 12, padB = 24;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+        const buildCurve = (offset, decay, waveAmp) => {
+          const pts = [];
+          for (let i = 0; i <= 20; i++) {
+            const u = i / 20;
+            const x = padL + u * plotW;
+            const normY = offset + (1 - offset) * Math.pow(u, decay) + Math.sin(u * 12) * waveAmp;
+            const y = padT + Math.min(0.95, Math.max(0.08, normY)) * plotH;
+            pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+          }
+          return pts.join(' ');
+        };
+
+        svg.innerHTML = `
+          <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="#122A21" />
+          <line x1="${padL}" y1="${padT + plotH * 0.5}" x2="${W - padR}" y2="${padT + plotH * 0.5}" stroke="#122A21" />
+          <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="#19382C" />
+          <text x="${padL - 5}" y="${padT + 6}" text-anchor="end" fill="#94A3B8" font-size="9">105s</text>
+          <text x="${padL - 5}" y="${padT + plotH * 0.5 + 3}" text-anchor="end" fill="#94A3B8" font-size="9">98s</text>
+          <text x="${padL - 5}" y="${padT + plotH}" text-anchor="end" fill="#94A3B8" font-size="9">90s</text>
+          <text x="${padL}" y="${H - 5}" fill="#94A3B8" font-size="9">L1</text>
+          <text x="${padL + plotW * 0.5}" y="${H - 5}" text-anchor="middle" fill="#94A3B8" font-size="9">L${Math.round(laps / 2)}</text>
+          <text x="${W - padR}" y="${H - 5}" text-anchor="end" fill="#94A3B8" font-size="9">L${laps}</text>
+
+          <polyline points="${buildCurve(0.12, 0.42, 0.015)}" fill="none" stroke="#D946EF" stroke-width="2" />
+          <polyline points="${buildCurve(0.14, 0.48, 0.018)}" fill="none" stroke="#00FF9D" stroke-width="2" />
+          <polyline points="${buildCurve(0.16, 0.35, 0.025)}" fill="none" stroke="#FACC15" stroke-width="2.4" class="glow-yellow" />
+        `;
+      }
+
+      // Module 05 Cards
+      const cardsEl = document.getElementById('strategyCardsContainer');
+      if (cardsEl) {
+        cardsEl.innerHTML = rows
+          .map(
+            (r) => `
+          <div class="bg-[#030705] border ${r.rank === 1 ? 'border-yellow-400' : 'border-[#142E24]'} p-3.5 rounded">
+            <div class="flex justify-between items-center mb-2">
+              <span class="font-bold text-xs" style="color:${r.color}">${r.chain}</span>
+              <span class="px-2 py-0.5 text-[10px] rounded bg-emerald-500/15 text-[#00FF9D] font-bold">EST. FINISH P${r.rank}</span>
+            </div>
+            <div class="text-xs text-slate-400 space-y-1">
+              <div class="flex justify-between"><span>Predicted Total Race Time:</span><strong class="text-white">${formatClock(r.total)}</strong></div>
+              <div class="flex justify-between"><span>Average Stint Lap Time:</span><strong class="text-[#00FF9D]">${formatLap(r.avgLap)}</strong></div>
+              <div class="flex justify-between"><span>Cumulative Pit Loss:</span><strong class="text-yellow-300">${(r.stops * effectivePit).toFixed(1)} s</strong></div>
+            </div>
+          </div>
+        `
+          )
+          .join('');
+      }
+
+      if (toast) {
+        notifyPitWall(`STRATEGY SOLVER: ${sorted[0].chain} optimal (${formatClock(sorted[0].total)})`);
+      }
+    }
+
+    // Section 3: Circuit Map Renderer
+    function renderCircuitMapSVG(svgId, scaleX = 1, scaleY = 1, showAll = false) {
+      const svg = document.getElementById(svgId);
+      if (!svg) return;
+      const cir = CIRCUITS[state.circuitKey];
+      const pts = cir.points.map((p) => [p[0] * scaleX, p[1] * scaleY]);
+
+      const seg1 = Math.floor(pts.length * 0.36);
+      const seg2 = Math.floor(pts.length * 0.68);
+      const toPath = (arr) => arr.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ');
+
+      const fullPath = toPath(pts);
+      const s1Path = toPath(pts.slice(0, seg1 + 1));
+      const s2Path = toPath(pts.slice(seg1, seg2 + 1));
+      const s3Path = toPath(pts.slice(seg2));
+
+      const s1Pt = pts[Math.floor(seg1 * 0.5)] || pts[0];
+      const s2Pt = pts[Math.floor((seg1 + seg2) * 0.5)] || pts[0];
+      const s3Pt = pts[Math.floor((seg2 + pts.length - 1) * 0.5)] || pts[0];
+      const sfPt = pts[0];
+
+      const list = showAll ? DRIVERS : DRIVERS.slice(0, 5);
+      const carsSvg = list
+        .map((d) => {
+          const pos = getPointOnTrack(pts, d.progress);
+          const focused = d.code === state.focusDriver;
+          return `
+            <g transform="translate(${pos.x.toFixed(1)}, ${pos.y.toFixed(1)})" onclick="handleDriverChange('${d.code}')" class="cursor-pointer">
+              ${focused ? `<circle r="14" fill="none" stroke="#00FF9D" stroke-width="1.5" stroke-dasharray="3 2" />` : ''}
+              <circle r="7.5" fill="${d.color}" stroke="#050A08" stroke-width="2" />
+              <g transform="translate(10, -9)">
+                <rect width="38" height="16" rx="3" fill="#05100C" stroke="${d.color}" stroke-width="1.2" opacity="0.92" />
+                <text x="19" y="11" text-anchor="middle" fill="#FFFFFF" font-size="9.5" font-weight="bold">${d.code}</text>
+              </g>
+            </g>
+          `;
+        })
+        .join('');
+
+      svg.innerHTML = `
+        <path d="${fullPath}" fill="none" stroke="#102820" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="${s1Path}" fill="none" stroke="#00FF9D" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" class="glow-emerald" />
+        <path d="${s2Path}" fill="none" stroke="#FACC15" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" class="glow-yellow" />
+        <path d="${s3Path}" fill="none" stroke="#D946EF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" class="glow-purple" />
+
+        <g transform="translate(${s1Pt[0] - 14}, ${s1Pt[1] - 24})">
+          <rect width="26" height="15" rx="3" fill="#062E22" stroke="#00FF9D" />
+          <text x="13" y="11" text-anchor="middle" fill="#00FF9D" font-size="9" font-weight="bold">S1</text>
+        </g>
+        <g transform="translate(${s2Pt[0] + 8}, ${s2Pt[1] - 20})">
+          <rect width="26" height="15" rx="3" fill="#2E2606" stroke="#FACC15" />
+          <text x="13" y="11" text-anchor="middle" fill="#FACC15" font-size="9" font-weight="bold">S2</text>
+        </g>
+        <g transform="translate(${s3Pt[0] + 10}, ${s3Pt[1] + 8})">
+          <rect width="26" height="15" rx="3" fill="#2E062A" stroke="#D946EF" />
+          <text x="13" y="11" text-anchor="middle" fill="#D946EF" font-size="9" font-weight="bold">S3</text>
+        </g>
+
+        <g transform="translate(${sfPt[0] - 48}, ${sfPt[1] - 8})">
+          <rect width="34" height="15" rx="3" fill="#052E1E" stroke="#00FF9D" />
+          <text x="17" y="11" text-anchor="middle" fill="#00FF9D" font-size="9" font-weight="bold">DRS</text>
+        </g>
+
+        <g transform="translate(${sfPt[0]}, ${sfPt[1]})">
+          <rect x="-5" y="-11" width="10" height="22" fill="#FFFFFF" stroke="#050A08" />
+          <rect x="-5" y="-11" width="5" height="5.5" fill="#050A08" />
+          <rect x="0" y="-5.5" width="5" height="5.5" fill="#050A08" />
+          <rect x="-5" y="0" width="5" height="5.5" fill="#050A08" />
+          <rect x="0" y="5.5" width="5" height="5.5" fill="#050A08" />
+        </g>
+        ${carsSvg}
+      `;
+    }
+
+    // Module 04: Tyre Degradation Model
+    function renderTyreDegradationModule() {
+      const trackT = Number(document.getElementById('rngTyreTrackTemp').value);
+      const ambT = Number(document.getElementById('rngTyreAmbTemp').value);
+      const push = Number(document.getElementById('rngTyrePush').value) / 100;
+
+      document.getElementById('lblTyreTrackTemp').textContent = `${trackT}°C`;
+      document.getElementById('lblTyreAmbTemp').textContent = `${ambT}°C`;
+      document.getElementById('lblTyrePush').textContent = `${Math.round(push * 100)}%`;
+
+      const svg = document.getElementById('svgTyreCurve');
+      if (!svg) return;
+      const W = 680, H = 280, padL = 44, padR = 20, padT = 20, padB = 30;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const stress = (1 + (trackT - 28) * 0.015 + (ambT - 20) * 0.008) * push;
+
+      const curvePts = (initOffset, wearRate, cliffStart) => {
+        const pts = [];
+        for (let lap = 0; lap <= 52; lap += 2) {
+          const u = lap / 52;
+          const x = padL + u * plotW;
+          const wear = lap * wearRate * stress;
+          const cliff = wear > cliffStart ? Math.pow((wear - cliffStart) / 12, 1.9) * 0.14 : 0;
+          const norm = Math.min(0.95, initOffset + wear * 0.0055 + cliff);
+          const y = padT + (1 - norm) * plotH;
+          pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+        }
+        return pts.join(' ');
+      };
+
+      svg.innerHTML = `
+        <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="#122A21" />
+        <line x1="${padL}" y1="${padT + plotH * 0.5}" x2="${W - padR}" y2="${padT + plotH * 0.5}" stroke="#122A21" />
+        <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="#19382C" />
+        <text x="${padL - 8}" y="${padT + 6}" text-anchor="end" fill="#94A3B8" font-size="10">100% Grip</text>
+        <text x="${padL - 8}" y="${padT + plotH * 0.5}" text-anchor="end" fill="#94A3B8" font-size="10">65% Grip</text>
+        <text x="${padL - 8}" y="${padT + plotH}" text-anchor="end" fill="#EF4444" font-size="10">Cliff Limit</text>
+        <polyline points="${curvePts(0.08, 1.95, 58)}" fill="none" stroke="#EF4444" stroke-width="2.6" class="glow-red" />
+        <polyline points="${curvePts(0.16, 1.25, 70)}" fill="none" stroke="#FACC15" stroke-width="2.6" class="glow-yellow" />
+        <polyline points="${curvePts(0.24, 0.82, 82)}" fill="none" stroke="#F8FAFC" stroke-width="2.6" />
+      `;
+    }
+
+    // Module 06: Driver Comparison
+    function renderDriverComparisonModule() {
+      const codeA = document.getElementById('cmpDriverA')?.value || 'VER';
+      const codeB = document.getElementById('cmpDriverB')?.value || 'HAM';
+      const dA = DRIVERS.find((d) => d.code === codeA) || DRIVERS[0];
+      const dB = DRIVERS.find((d) => d.code === codeB) || DRIVERS[1];
+
+      const grid = document.getElementById('cmpMetricsGrid');
+      if (grid) {
+        grid.innerHTML = `
+          <div class="bg-[#030705] border border-[#142E24] p-3 rounded">
+            <div class="text-[10px] text-slate-400">SPEED TRAP VMAX</div>
+            <div class="text-sm font-bold text-[#00FF9D] mt-1">${dA.code} 339 km/h vs ${dB.code} 335 km/h</div>
+          </div>
+          <div class="bg-[#030705] border border-[#142E24] p-3 rounded">
+            <div class="text-[10px] text-slate-400">CORNERING MINIMUM APEX</div>
+            <div class="text-sm font-bold text-cyan-400 mt-1">${dA.code} +4.5 km/h in Sector 2</div>
+          </div>
+          <div class="bg-[#030705] border border-[#142E24] p-3 rounded">
+            <div class="text-[10px] text-slate-400">PIRELLI TYRE WEAR</div>
+            <div class="text-sm font-bold text-yellow-300 mt-1">${dA.wear.toFixed(1)}% vs ${dB.wear.toFixed(1)}%</div>
+          </div>
+          <div class="bg-[#030705] border border-[#142E24] p-3 rounded">
+            <div class="text-[10px] text-slate-400">LAST LAP COMPARISON</div>
+            <div class="text-sm font-bold text-white mt-1">${dA.lastLap} vs ${dB.lastLap}</div>
+          </div>
+        `;
+      }
+
+      const svg = document.getElementById('svgDriverCompare');
+      if (svg) {
+        svg.innerHTML = `
+          <polyline points="40,190 140,45 250,155 380,35 510,165 620,40 690,85" fill="none" stroke="#00FF9D" stroke-width="2.5" class="glow-emerald" />
+          <polyline points="40,195 140,58 250,168 380,48 510,178 620,52 690,95" fill="none" stroke="#FACC15" stroke-width="2.2" stroke-dasharray="5 3" class="glow-yellow" />
+        `;
+      }
+    }
+
+    // Module 09: Engineering Lab
+    function updateEngineeringLabModule() {
+      const wing = Number(document.getElementById('rngLabWing').value);
+      const gap = Number(document.getElementById('rngLabGap').value) / 10;
+      const wear = Number(document.getElementById('rngLabWear').value);
+
+      document.getElementById('lblLabWing').textContent = `${wing}°`;
+      document.getElementById('valLabCd').textContent = (0.72 + (wing - 10) * 0.012).toFixed(3);
+      document.getElementById('valLabDf').textContent = `${(18.5 + (wing - 10) * 0.62).toFixed(1)} kN`;
+      document.getElementById('valLabVmax').textContent = `${Math.round(358 - (wing - 10) * 1.1)} km/h`;
+      document.getElementById('valLabG').textContent = `${(3.8 + (wing - 10) * 0.042).toFixed(2)} G`;
+
+      document.getElementById('lblLabGap').textContent = `${gap.toFixed(2)} s`;
+      document.getElementById('lblLabWear').textContent = `${wear}%`;
+
+      const outlapGain = 1.35 + (wear / 100) * 1.5;
+      const net = outlapGain - gap;
+      document.getElementById('valLabGain').textContent = `+${outlapGain.toFixed(2)} s`;
+      const verdictEl = document.getElementById('valLabVerdict');
+      if (net >= 0) {
+        verdictEl.textContent = `UNDERCUT SUCCESS (+${net.toFixed(2)}s)`;
+        verdictEl.className = 'text-[#00FF9D] font-bold';
+      } else {
+        verdictEl.textContent = `OVERCUT RECOMMENDED (${net.toFixed(2)}s)`;
+        verdictEl.className = 'text-yellow-300 font-bold';
+      }
+    }
+
+    // Controls & Interactive Handlers
+    function switchTab(tabId) {
+      document.querySelectorAll('.module-view').forEach((el) => el.classList.remove('active'));
+      const target = document.getElementById(`mod_${tabId}`);
+      if (target) target.classList.add('active');
+      document.querySelectorAll('#sideNavContainer .nav-item-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.getAttribute('data-tab') === tabId);
+      });
+    }
+
+    function handleCircuitChange(cirKey) {
+      state.circuitKey = cirKey;
+      const cir = CIRCUITS[cirKey];
+      state.totalLaps = cir.totalLaps;
+      document.getElementById('hdrCircuitTitle').textContent = cir.name.toUpperCase();
+      document.getElementById('fullMapCircuitName').textContent = cir.name.toUpperCase();
+      document.getElementById('wxTrackTemp').textContent = `${cir.trackTemp}°C`;
+      document.getElementById('wxAirTemp').textContent = `${cir.airTemp}°C`;
+      document.getElementById('wxWind').textContent = cir.wind;
+      document.getElementById('inpStratLaps').value = cir.totalLaps;
+      document.getElementById('inpStratPitLoss').value = cir.pitLoss;
+      calculatePitStrategies();
+      logFiaEvent(`VENUE SWITCHED: ${cir.name} loaded into Pit-Wall Simulator.`);
+      notifyPitWall(`CIRCUIT LOADED: ${cir.name}`);
+    }
+
+    function handleDriverChange(code) {
+      state.focusDriver = code;
+      document.getElementById('selDriver').value = code;
+      document.getElementById('ecuCarTag').textContent = `${code} TELEMETRY`;
+      notifyPitWall(`TRANSPONDER LOCKED: ${code}`);
+    }
+
+    function handleFlagChange(flag) {
+      state.flag = flag;
+      document.getElementById('selFlag').value = flag;
+      logFiaEvent(`FIA RACE CONTROL: Track Status changed to [${flag}]`);
+      notifyPitWall(`FIA FLAG STATUS: ${flag}`);
+    }
+
+    function handleDemoScenario(val) {
+      if (!val) return;
+      if (val === 'UNDERCUT') {
+        handleCircuitChange('bahrain');
+        handleDriverChange('VER');
+        document.getElementById('inpStratScProb').value = 20;
+        calculatePitStrategies(true);
+      } else if (val === 'MONZA_SLIPSTREAM') {
+        handleCircuitChange('monza');
+        handleDriverChange('LEC');
+        handleFlagChange('GREEN FLAG');
+      } else if (val === 'MONACO_SC') {
+        handleCircuitChange('monaco');
+        handleDriverChange('HAM');
+        handleFlagChange('SAFETY CAR');
+      } else if (val === 'SILVERSTONE_DEG') {
+        handleCircuitChange('silverstone');
+        handleDriverChange('NOR');
+        switchTab('04_TYRE');
+      }
+    }
+
+    function toggleSimPlay() {
+      state.running = !state.running;
+      document.getElementById('btnPlayPause').textContent = state.running ? '⏸ PAUSE' : '▶ RESUME';
+    }
+
+    function setSimSpeed(spd) {
+      state.speedMultiplier = spd;
+      [1, 2, 5, 10].forEach((s) => {
+        const b = document.getElementById(`spd_${s}`);
+        b.className = s === spd ? 'px-2 py-1 font-bold bg-[#00FF9D] text-black' : 'px-2 py-1 font-bold text-slate-400 hover:text-white';
+      });
+    }
+
+    function triggerImmediatePitStop() {
+      const d = DRIVERS.find((x) => x.code === state.focusDriver) || DRIVERS[0];
+      d.wear = 0.4;
+      d.compound = d.compound === 'M' ? 'S' : 'M';
+      logFiaEvent(`PIT WALL BOX: ${d.code} fitted with fresh Pirelli (${d.compound}) tyres. 2.3s stationary.`);
+      notifyPitWall(`BOX BOX: ${d.code} fitted with fresh (${d.compound}) compound!`);
+    }
+
+    function cycleErsMode() {
+      state.ersModeIdx = (state.ersModeIdx + 1) % state.ersModes.length;
+      const mode = state.ersModes[state.ersModeIdx];
+      document.getElementById('btnErsModeText').textContent = mode;
+      notifyPitWall(`ECU MGU-K MODE: ${mode}`);
+    }
+
+    function cycleBrakeBias() {
+      state.brakeBias = state.brakeBias >= 58.5 ? 54.5 : Number((state.brakeBias + 0.5).toFixed(1));
+      document.getElementById('btnDiffText').textContent = `MID ${state.brakeBias}%`;
+      document.getElementById('chassisBrakeBias').textContent = `BBAL: ${state.brakeBias}% F`;
+      notifyPitWall(`BRAKE MIGRATION: ${state.brakeBias}% FRONT`);
+    }
+
+    function toggleGlossaryModal() {
+      document.getElementById('glossaryModal').classList.toggle('hidden');
+    }
+
+    function resetSimulation() {
+      state.raceClockSec = 4386.4;
+      DRIVERS.forEach((d, idx) => {
+        d.progress = (0.92 - idx * 0.08 + 1) % 1;
+        d.wear = 15 + idx * 1.4;
+      });
+      notifyPitWall('SIMULATION & TELEMETRY BUFFERS RESET');
+    }
+
+    function logFiaEvent(text) {
+      const feed = document.getElementById('fiaEventStream');
+      if (!feed) return;
+      const item = document.createElement('div');
+      item.className = 'p-2 bg-[#030705] border border-[#142E24] rounded flex justify-between';
+      item.innerHTML = `<span class="text-[#00FF9D] font-bold">${text}</span><span class="text-slate-500">${formatClock(state.raceClockSec)}</span>`;
+      feed.prepend(item);
+    }
+
+    // Master Real-Time Simulation Tick Loop
+    function masterSimTick() {
+      if (!state.running) return;
+
+      const dt = 0.14 * state.speedMultiplier;
+      state.raceClockSec += dt;
+
+      const flagFactor =
+        state.flag === 'GREEN FLAG' ? 1.0 : state.flag === 'RED FLAG' || state.flag === 'FINISHED' ? 0 : 0.55;
+
+      DRIVERS.forEach((d, idx) => {
+        const step = (0.0028 - idx * 0.00005) * state.speedMultiplier * flagFactor;
+        d.progress = (d.progress + step) % 1;
+        d.wear = Math.min(99, d.wear + step * 1.5);
+        d.fuel = Math.max(1.2, d.fuel - step * 1.35);
+      });
+
+      const focus = DRIVERS.find((d) => d.code === state.focusDriver) || DRIVERS[0];
+      const phase = focus.progress * Math.PI * 6;
+      const rawSpeed = flagFactor === 0 ? 0 : Math.round(236 + 88 * Math.sin(phase) + 18 * Math.cos(phase * 2));
+      const speed = Math.max(0, Math.min(346, rawSpeed));
+      const rpm = speed === 0 ? 4100 : Math.round(8900 + (speed / 346) * 3980);
+      const gear = speed === 0 ? 1 : Math.min(8, Math.max(2, Math.ceil(speed / 43)));
+      const throttle = speed > 215 ? 100 : Math.round((speed / 220) * 85);
+      const brake = speed < 165 && speed > 0 ? Math.round((170 - speed) * 1.1) : 0;
+      const drsOn = state.flag === 'GREEN FLAG' && speed > 284;
+      const latG = (Math.sin(phase) * 4.4 * flagFactor).toFixed(1);
+      const longG = (brake > 20 ? -(brake / 100) * 4.8 : (throttle / 100) * 1.6).toFixed(1);
+
+      state.liveHistory.push({
+        speed,
+        rpm,
+        throttle,
+        brake,
+        gear,
+        temp: Math.round(97 + (brake / 100) * 9),
+        ers: Math.round(focus.ers)
+      });
+      if (state.liveHistory.length > 44) state.liveHistory.shift();
+
+      // Update Header & Top KPI Strip
+      document.getElementById('hdrSessionClock').textContent = `SESSION TIME: ${formatClock(state.raceClockSec)}`;
+      document.getElementById('kpiSpeed').textContent = `${speed} km/h`;
+      document.getElementById('kpiSpeedBar').style.width = `${Math.min(100, (speed / 355) * 100)}%`;
+      document.getElementById('kpiRpm').innerHTML = `${rpm.toLocaleString()} <span class="text-xs text-white">G${gear}</span>`;
+      document.getElementById('kpiPedals').textContent = `T:${throttle}% B:${brake}%`;
+      document.getElementById('barThr').style.width = `${throttle}%`;
+      document.getElementById('barBrk').style.width = `${brake}%`;
+      document.getElementById('kpiTyreState').textContent = `C3 (${focus.compound}) • ${(100 - focus.wear).toFixed(0)}% LIFE`;
+      document.getElementById('kpiDrsState').textContent = drsOn ? 'DRS ACTIVE' : 'DRS CLOSED';
+      document.getElementById('kpiDrsState').className = `text-sm font-bold mt-0.5 ${drsOn ? 'text-[#00FF9D]' : 'text-slate-400'}`;
+      document.getElementById('kpiFuelErs').textContent = `FUEL: ${focus.fuel.toFixed(1)}kg | ERS: ${Math.round(focus.ers)}%`;
+
+      // Update Steering Wheel & Chassis Silhouette
+      updateShiftLightBar(rpm);
+      document.getElementById('swSpeed').textContent = speed;
+      document.getElementById('swGear').textContent = gear;
+      document.getElementById('swRpm').textContent = rpm.toLocaleString();
+      document.getElementById('swDrsLamp').textContent = drsOn ? 'DRS ON' : 'DRS OFF';
+      document.getElementById('swDrsLamp').className = `text-[9px] font-bold ${drsOn ? 'text-[#00FF9D]' : 'text-slate-500'}`;
+
+      const tFL = 96 + Math.round(brake * 0.09);
+      const tFR = 97 + Math.round(brake * 0.08);
+      const tRL = 99 + Math.round(throttle * 0.05);
+      const tRR = 100 + Math.round(throttle * 0.05);
+      document.getElementById('txtTyreFL').textContent = `${tFL}°`;
+      document.getElementById('txtTyreFR').textContent = `${tFR}°`;
+      document.getElementById('txtTyreRL').textContent = `${tRL}°`;
+      document.getElementById('txtTyreRR').textContent = `${tRR}°`;
+
+      // Update G-G Friction Circle Dot
+      document.getElementById('ggLatText').textContent = `LAT: ${Math.abs(Number(latG))}G`;
+      document.getElementById('ggLongText').textContent = `LONG: ${longG}G`;
+      const ggDot = document.getElementById('ggDot');
+      if (ggDot) {
+        ggDot.setAttribute('cx', (40 + Number(latG) * 5.5).toFixed(1));
+        ggDot.setAttribute('cy', (40 - Number(longG) * 5.5).toFixed(1));
+      }
+
+      // Update Section 3 Gauges & Standings
+      document.getElementById('gaugeSpeed').textContent = speed;
+      document.getElementById('gaugeRpm').textContent = rpm;
+      document.getElementById('gaugeRpmBar').style.width = `${Math.min(100, (rpm / 13200) * 100)}%`;
+      document.getElementById('gaugeDrs').textContent = drsOn ? 'ON' : 'OFF';
+      document.getElementById('gaugeDrs').className = `text-xl font-bold mt-0.5 ${drsOn ? 'text-[#00FF9D]' : 'text-slate-500'}`;
+      document.getElementById('gaugeGapLeader').textContent = focus.gap === 0 ? 'LEADER' : `+${focus.gap.toFixed(3)} s`;
+
+      const cmdStandings = document.getElementById('cmdStandingsTableBody');
+      if (cmdStandings) {
+        cmdStandings.innerHTML = DRIVERS.slice(0, 5)
+          .map(
+            (d, i) => `
+            <tr onclick="handleDriverChange('${d.code}')" class="cursor-pointer ${d.code === state.focusDriver ? 'bg-emerald-950/60 text-[#00FF9D] font-bold' : 'hover:bg-[#0A1713]'}">
+              <td class="py-1.5">${i + 1}</td>
+              <td class="py-1.5 flex items-center gap-1.5">
+                <span class="w-1.5 h-3.5 inline-block rounded-sm" style="background:${d.color}"></span>
+                <span>${d.code}</span>
+              </td>
+              <td class="py-1.5 text-slate-300">${i === 0 ? '–' : '+' + d.gap.toFixed(3)}</td>
+              <td class="py-1.5 text-right text-slate-300">${d.lastLap}</td>
+            </tr>
+          `
+          )
+          .join('');
+      }
+
+      const fullTower = document.getElementById('broadcastTimingTower');
+      if (fullTower) {
+        fullTower.innerHTML = DRIVERS.map(
+          (d, i) => `
+            <div onclick="handleDriverChange('${d.code}')" class="px-2.5 py-1.5 rounded bg-[#030705] border ${d.code === state.focusDriver ? 'border-[#00FF9D]' : 'border-[#122A21]'} flex items-center justify-between text-xs cursor-pointer">
+              <div class="flex items-center gap-2">
+                <span class="text-slate-400 font-bold w-4">${i + 1}</span>
+                <span class="w-1 h-3.5 rounded-sm" style="background:${d.color}"></span>
+                <span class="font-bold text-white">${d.code}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] text-slate-300">${i === 0 ? 'LEADER' : '+' + d.gap.toFixed(3)}</span>
+                <span class="pirelli-ring tyre-${d.compound}">${d.compound}</span>
+              </div>
+            </div>
+          `
+        ).join('');
+      }
+
+      renderCircuitMapSVG('svgCommandCircuitMap', 1, 1, false);
+      renderCircuitMapSVG('svgFullBroadcastCircuit', 1.42, 1.65, true);
+      renderModule02Oscilloscopes(speed, rpm, gear, throttle, brake, drsOn, focus, latG);
+    }
+
+    function renderModule02Oscilloscopes(speed, rpm, gear, throttle, brake, drsOn, focus, latG) {
+      const grid = document.getElementById('live12Grid');
+      if (grid) {
+        const channels = [
+          ['01. SPEED', `${speed} km/h`, 'text-[#00FF9D]'],
+          ['02. ENGINE RPM', `${rpm} RPM`, 'text-cyan-400'],
+          ['03. GEAR', `GEAR ${gear}`, 'text-white'],
+          ['04. THROTTLE', `${throttle}%`, 'text-[#00FF9D]'],
+          ['05. BRAKE', `${brake}%`, 'text-red-400'],
+          ['06. DRS WING', drsOn ? 'OPEN (85MM)' : 'CLOSED', 'text-emerald-300'],
+          ['07. PIRELLI SPEC', `C3 (${focus.compound})`, 'text-yellow-300'],
+          ['08. TYRE WEAR', `${focus.wear.toFixed(1)}%`, 'text-orange-400'],
+          ['09. CORE TEMP', `${97 + Math.round(brake * 0.08)}°C`, 'text-yellow-300'],
+          ['10. FUEL MASS', `${focus.fuel.toFixed(1)} kg`, 'text-cyan-300'],
+          ['11. ERS BATTERY', `${focus.ers}%`, 'text-purple-400'],
+          ['12. LATERAL G', `${Math.abs(Number(latG))} G`, 'text-[#00FF9D]']
+        ];
+        grid.innerHTML = channels
+          .map(
+            ([lbl, val, col]) => `
+            <div class="bg-[#030705] border border-[#142E24] p-2 rounded">
+              <div class="text-[9px] text-slate-400">${lbl}</div>
+              <div class="text-sm font-bold mt-0.5 ${col}">${val}</div>
+            </div>
+          `
+          )
+          .join('');
+      }
+
+      const drawTrace = (svgId, key, minV, maxV, color) => {
+        const svg = document.getElementById(svgId);
+        if (!svg) return;
+        const pts = state.liveHistory
+          .map((h, i) => {
+            const x = 12 + (i / (state.liveHistory.length - 1)) * 476;
+            const norm = (h[key] - minV) / (maxV - minV || 1);
+            const y = 142 - Math.max(0, Math.min(1, norm)) * 124;
+            return `${x.toFixed(1)},${y.toFixed(1)}`;
+          })
+          .join(' ');
+        svg.innerHTML = `<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2.4" />`;
+      };
+
+      drawTrace('oscSpeed', 'speed', 50, 355, '#00FF9D');
+      drawTrace('oscRpm', 'rpm', 4000, 13500, '#00E5FF');
+      drawTrace('oscPedals', 'throttle', 0, 100, '#FACC15');
+      drawTrace('oscGear', 'gear', 1, 8, '#D946EF');
+      drawTrace('oscTyreTemp', 'temp', 75, 120, '#F97316');
+      drawTrace('oscErs', 'ers', 0, 100, '#10B981');
+    }
+
+    window.onload = function () {
+      initShiftLightBar();
+      renderCommandOverlayGraph();
+      calculatePitStrategies(false);
+      renderTyreDegradationModule();
+      renderDriverComparisonModule();
+      updateEngineeringLabModule();
+      logFiaEvent('APEX GP FIA Pit-Wall Telemetry Workstation v4.5 online.');
+
+      const lapSvg = document.getElementById('svgLapAnalysisChart');
+      if (lapSvg) {
+        lapSvg.innerHTML = `
+          <polyline points="40,165 110,132 180,118 250,104 320,96 390,112 460,86 530,74 600,66 680,52" fill="none" stroke="#00FF9D" stroke-width="2.6" class="glow-emerald" />
+        `;
+      }
+
+      setInterval(masterSimTick, 130);
+      setInterval(() => {
+        state.radioIdx = (state.radioIdx + 1) % RADIO_MESSAGES.length;
+        const ticker = document.getElementById('liveRadioTicker');
+        if (ticker) ticker.textContent = RADIO_MESSAGES[state.radioIdx];
+      }, 6500);
+    };
+  </script>
+</body>
